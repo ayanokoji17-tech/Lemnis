@@ -13,7 +13,7 @@
     <!-- One-file publish (make-exe.bat): a single Lemnis.exe that runs by double-click, no .NET install needed. -->
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
-    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
     <PublishTrimmed>false</PublishTrimmed>
     <DebugType>none</DebugType>
     <Product>Lemnis</Product>
@@ -22,7 +22,7 @@
     <!-- Low-RAM settings for the .NET host process (web pages run in WebView2 processes, not here). -->
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <ServerGarbageCollector>false</ServerGarbageCollector>
-    <TieredPGO>false</TieredPGO>
+    <TieredPGO>true</TieredPGO>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 

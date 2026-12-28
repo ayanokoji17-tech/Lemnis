@@ -386,14 +386,11 @@ public partial class MainWindow : Window
         try
         {
             StartupLog.Mark("window loaded");
-            if (!_secondary) { AdBlocker.Load(); AutofillStore.PurgeCards(); }
+            if (!_secondary) { AutofillStore.PurgeCards(); _ = Task.Run(() => { try { AdBlocker.Load(); } catch { } }); }
 
             if (!_secondary)
                 foreach (var p in _settings.Pins)
-                {
                     _pins.Add(p);
-                    p.LoadIcon();
-                }
             PinList.ItemsSource = _pins;
             IconPinList.ItemsSource = _pins;
             HomeQuickPins.ItemsSource = _pins;
@@ -445,13 +442,26 @@ public partial class MainWindow : Window
 
             // first start (or first start after the card was added): ask for the name. During first-run setup it comes after the wizard.
             if (!_secondary && _settings.SetupCompleted && !_setupKeeperOnly) PromptForNameIfNeeded();
-            if (!_secondary) DefaultBrowser.RefreshIfStale();
             DrainExternalUrls();
-            if (!_secondary) BuildJumpList();   // MainWindow.JumpList.cs
             WireBackButtonMenu();   // MainWindow.PageTools.cs
-            if (!_secondary) UpdateClipboardListener();   // MainWindow.LinkClipboard.cs
-            if (!_secondary) SyncOnStart();     // MainWindow.FolderSync.cs
             if (!_secondary && _settings.SetupCompleted && !_setupKeeperOnly && _pendingExternal.Count == 0) OfferDefaultBrowserOnce();
+
+            // Defer non-critical startup chores so the window and first tab appear immediately
+            _ = Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, new Action(() =>
+            {
+                try
+                {
+                    foreach (var p in _pins) p.LoadIcon();
+                    if (!_secondary)
+                    {
+                        _ = Task.Run(() => { try { DefaultBrowser.RefreshIfStale(); } catch { } });
+                        BuildJumpList();   // MainWindow.JumpList.cs
+                        UpdateClipboardListener();   // MainWindow.LinkClipboard.cs
+                        SyncOnStart();     // MainWindow.FolderSync.cs
+                    }
+                }
+                catch { }
+            }));
         }
         catch (Exception ex)
         {

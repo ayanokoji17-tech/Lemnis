@@ -1830,17 +1830,32 @@
 </StackPanel>
 </ScrollViewer>
 
-                                    <!-- Step 0: Make it yours -->
-                                    <StackPanel x:Name="SetupStep0" Visibility="Collapsed">
+                                    <!-- Step 0: Make it yours (Floorp-style preferences) -->
+                                    <ScrollViewer x:Name="SetupStep0" Visibility="Collapsed" VerticalScrollBarVisibility="Hidden">
+                                    <StackPanel>
+                                        <TextBlock Text="Your name (shown on your Lemnis card)" FontWeight="SemiBold" FontSize="13.5" Margin="0,0,0,6"/>
+                                        <TextBox x:Name="SetupCardNameBox" Height="32" Padding="10,5" FontSize="12.5" MaxLength="28" Margin="0,0,0,14"
+                                                 ToolTip="Enter the name you want on your Lemnis card"/>
+
                                         <TextBlock Text="Choose your look" FontWeight="SemiBold" FontSize="13.5" Margin="0,0,0,8"/>
-                                        <WrapPanel Margin="0,0,0,14">
-                                            <Button x:Name="SetupThemeLightBtn" Style="{StaticResource ToolButton}" Content="☀ Search Light" Padding="14,8"/>
-                                            <Button x:Name="SetupThemeDarkBtn" Style="{StaticResource ToolButton}" Content="☾ Search Dark" Padding="14,8"/>
-                                            <Button x:Name="SetupThemeGlassBtn" Style="{StaticResource ToolButton}" Content="✨ Glass" Padding="14,8"/>
+                                        <WrapPanel Margin="0,0,0,12">
+                                            <Button x:Name="SetupThemeLightBtn" Style="{StaticResource ToolButton}" Content="☀ Light" Padding="14,7"/>
+                                            <Button x:Name="SetupThemeDarkBtn" Style="{StaticResource ToolButton}" Content="☾ Dark" Padding="14,7"/>
+                                            <Button x:Name="SetupThemeGlassBtn" Style="{StaticResource ToolButton}" Content="✨ Glass" Padding="14,7"/>
+                                        </WrapPanel>
+
+                                        <TextBlock Text="Background gradient" FontWeight="SemiBold" FontSize="13.5" Margin="0,0,0,8"/>
+                                        <WrapPanel Margin="0,0,0,12">
+                                            <Button x:Name="SetupGradNoneBtn" Style="{StaticResource ToolButton}" Content="Solid" Padding="11,6"/>
+                                            <Button x:Name="SetupGradAuroraBtn" Style="{StaticResource ToolButton}" Content="Aurora" Padding="11,6"/>
+                                            <Button x:Name="SetupGradOceanBtn" Style="{StaticResource ToolButton}" Content="Ocean" Padding="11,6"/>
+                                            <Button x:Name="SetupGradSunsetBtn" Style="{StaticResource ToolButton}" Content="Sunset" Padding="11,6"/>
+                                            <Button x:Name="SetupGradForestBtn" Style="{StaticResource ToolButton}" Content="Forest" Padding="11,6"/>
+                                            <Button x:Name="SetupGradMidnightBtn" Style="{StaticResource ToolButton}" Content="Midnight" Padding="11,6"/>
                                         </WrapPanel>
 
                                         <TextBlock Text="Pick a Space colour" FontWeight="SemiBold" FontSize="13.5" Margin="0,0,0,8"/>
-                                        <WrapPanel Margin="0,0,0,14">
+                                        <WrapPanel Margin="0,0,0,12">
                                             <Button x:Name="SetupSwRose" Style="{StaticResource SwatchDotButton}" Background="#F1D6DC" Tag="#F3E0E3"/>
                                             <Button x:Name="SetupSwBlue" Style="{StaticResource SwatchDotButton}" Background="#D8E4F4" Tag="#DFE8F5"/>
                                             <Button x:Name="SetupSwMint" Style="{StaticResource SwatchDotButton}" Background="#CFE8D4" Tag="#DCEFDF"/>
@@ -1851,11 +1866,12 @@
 
                                         <TextBlock Text="Tab layout" FontWeight="SemiBold" FontSize="13.5" Margin="0,0,0,8"/>
                                         <WrapPanel>
-                                            <Button x:Name="SetupLayoutSideBtn" Style="{StaticResource ToolButton}" Content="Sidebar (Wide)" Padding="12,7"/>
-                                            <Button x:Name="SetupLayoutIconsBtn" Style="{StaticResource ToolButton}" Content="Icons only" Padding="12,7"/>
-                                            <Button x:Name="SetupLayoutTopBtn" Style="{StaticResource ToolButton}" Content="Tabs across top" Padding="12,7"/>
+                                            <Button x:Name="SetupLayoutSideBtn" Style="{StaticResource ToolButton}" Content="Sidebar" Padding="13,7"/>
+                                            <Button x:Name="SetupLayoutIconsBtn" Style="{StaticResource ToolButton}" Content="Icons only" Padding="13,7"/>
+                                            <Button x:Name="SetupLayoutTopBtn" Style="{StaticResource ToolButton}" Content="Top bar" Padding="13,7"/>
                                         </WrapPanel>
                                     </StackPanel>
+                                    </ScrollViewer>
 
                                     <!-- Step 1: Search & Import -->
                                     <StackPanel x:Name="SetupStep1" Visibility="Collapsed">

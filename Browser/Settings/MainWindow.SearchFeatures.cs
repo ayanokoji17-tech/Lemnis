@@ -66,6 +66,19 @@ public partial class MainWindow
         SetupThemeDarkBtn.Click += (_, _) => ApplySetupPreset("Search Dark", false);
         SetupThemeGlassBtn.Click += (_, _) => ApplySetupPreset("Search Light", true);
 
+        SetupGradNoneBtn.Click += (_, _) => ApplySetupGradient(false, "#FFFFFF", "#DFE8F5", "#171717", 135);
+        SetupGradAuroraBtn.Click += (_, _) => ApplySetupGradient(true, "#0F172A", "#312E81", "#38BDF8", 135);
+        SetupGradOceanBtn.Click += (_, _) => ApplySetupGradient(true, "#E0F2FE", "#BAE6FD", "#0284C7", 135);
+        SetupGradSunsetBtn.Click += (_, _) => ApplySetupGradient(true, "#FEF3C7", "#FECDD3", "#E11D48", 135);
+        SetupGradForestBtn.Click += (_, _) => ApplySetupGradient(true, "#ECFDF5", "#A7F3D0", "#059669", 135);
+        SetupGradMidnightBtn.Click += (_, _) => ApplySetupGradient(true, "#111827", "#1F2937", "#A78BFA", 135);
+
+        SetupCardNameBox.TextChanged += (_, _) =>
+        {
+            if (_loadingUi) return;
+            _settings.CardName = (SetupCardNameBox.Text ?? "").Trim();
+        };
+
         foreach (var sw in new[] { SetupSwRose, SetupSwBlue, SetupSwMint, SetupSwCream, SetupSwLav, SetupSwStone })
         {
             sw.Click += (s, _) =>
@@ -116,6 +129,9 @@ public partial class MainWindow
         SetupAdsCheck.IsChecked = _settings.AdsEnabled;
         SetupSleepCheck.IsChecked = _settings.AutoSuspendMinutes > 0;
         SetupAutoPipCheck.IsChecked = _settings.AutoFloatVideo;
+        _loadingUi = true;
+        SetupCardNameBox.Text = _settings.CardName ?? "";
+        _loadingUi = false;
         SetupImportStatusText.Text = "";
         ShowSetupStep(step);
         ShowOverlay(SetupOverlay);
@@ -140,6 +156,8 @@ public partial class MainWindow
         _settings.AutoFloatVideo = SetupAutoPipCheck.IsChecked == true;
         if (SetupSleepCheck.IsChecked == true && _settings.AutoSuspendMinutes <= 0)
             _settings.AutoSuspendMinutes = 2;
+        if (!string.IsNullOrWhiteSpace(SetupCardNameBox.Text))
+            _settings.CardName = SetupCardNameBox.Text.Trim();
         _settings.SetupCompleted = true;
         if (!RunFlags.IsGuest) ApplyKeeperChoice();
 
@@ -147,7 +165,20 @@ public partial class MainWindow
         UpdateToolbarState();
         QueueSave();
         ShowStartPage();
-        PromptForNameIfNeeded();   // the membership card needs a name (MainWindow.Card.cs)
+        PromptForNameIfNeeded();   // skipped if a card name was already set in setup
+    }
+
+    private void ApplySetupGradient(bool useGradient, string primary, string secondary, string accent, double angle)
+    {
+        _settings.UseGradient = useGradient;
+        _settings.ThemePreset = useGradient ? "Custom" : "Search Light";
+        _settings.PrimaryColor = primary;
+        _settings.SecondaryColor = secondary;
+        _settings.AccentColor = accent;
+        _settings.GradientAngle = angle;
+        LoadSettingsToUi();
+        ApplyTheme();
+        QueueSave();
     }
 
     private void ApplySetupPreset(string presetName, bool glass)
