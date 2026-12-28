@@ -1,0 +1,11 @@
+bin/
+obj/
+publish/
+dist/
+Lemnis.exe
+.vs/
+*.user
+*.suo
+*.zip
+update-private.xml
+site/

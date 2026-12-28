@@ -1,0 +1,20 @@
+﻿LEMNIS: DISCLAIMER AND PRIVACY NOTE (version 0.14.123)
+
+DISCLAIMER
+Lemnis is provided "as is", without warranty of any kind. To the extent the law allows, its developer is not liable for loss or damage from using it.
+Extensions, including Bitwarden, Proton Pass, 1Password and uBlock Origin Lite, are separate products with their own terms and privacy policies. Lemnis is not affiliated with or endorsed by their makers, or by Google, Microsoft, Ecosia or Office Commun. Product names belong to their owners.
+
+WHAT STAYS ON YOUR PC
+History, bookmarks, settings, saved addresses and site data are stored locally. Lemnis has no account, analytics or telemetry server of its own. An older version's password file, if present, stays on your PC and is not read.
+
+WHAT CAN BE SENT TO OTHERS
+These services receive your IP address along with the data described.
+- Websites you visit, as in any browser.
+- Your search engine (Ecosia by default): what you search for.
+- Google favicon service: the domain names of pinned sites, to fetch their icons.
+- Google Translate: the address or selected text you choose to translate.
+- Wiktionary: a word you choose to define.
+- Chrome Web Store (Google) and Edge Add-ons (Microsoft): extension IDs, when installing and when checking for updates. uBlock Origin Lite is installed automatically unless you remove it.
+- Microsoft Edge WebView2, the web engine: SmartScreen (phishing protection, on by default) checks addresses with Microsoft, and the engine may send diagnostic data according to your Windows settings.
+- Feeds you add to Infinite Folders, a secure DNS provider if you turn one on, and an update server only if one is configured.
+- Extensions you install send whatever their own policies describe.

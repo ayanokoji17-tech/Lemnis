@@ -1,0 +1,20 @@
+#nullable enable
+namespace Microsoft.Web.WebView2.Wpf {
+using Microsoft.Web.WebView2.Core; using System; using System.Threading.Tasks;
+public class WebView2 : System.Windows.Controls.Border, IDisposable {
+  public CoreWebView2 CoreWebView2 => null!;
+  public Task EnsureCoreWebView2Async(CoreWebView2Environment? e = null, CoreWebView2ControllerOptions? o = null) => Task.CompletedTask;
+  public Uri Source { get; set; } = null!;
+  public System.Drawing.Color DefaultBackgroundColor { get; set; }
+  public double ZoomFactor { get; set; }
+  public event EventHandler<EventArgs>? ZoomFactorChanged;
+  public bool CanGoBack => false; public bool CanGoForward => false;
+  public void GoBack(){} public void GoForward(){} public void Reload(){} public void Stop(){} public void NavigateToString(string s){}
+  public Task<string> ExecuteScriptAsync(string s) => Task.FromResult("");
+  public event EventHandler<CoreWebView2InitializationCompletedEventArgs>? CoreWebView2InitializationCompleted;
+  public event EventHandler<CoreWebView2NavigationCompletedEventArgs>? NavigationCompleted;
+  public event EventHandler<CoreWebView2NavigationStartingEventArgs>? NavigationStarting;
+  public event EventHandler<CoreWebView2SourceChangedEventArgs>? SourceChanged;
+  public event EventHandler<CoreWebView2WebMessageReceivedEventArgs>? WebMessageReceived;
+  public void Dispose(){}
+}}

@@ -1,0 +1,79 @@
+name: build
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Read version from Lemnis.csproj
+        id: ver
+        shell: pwsh
+        run: |
+          $v = ([xml](Get-Content Lemnis.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          "version=$v" >> $env:GITHUB_OUTPUT
+          Write-Host "Version: $v"
+
+      - name: Publish (one self-contained exe, win-x64)
+        shell: pwsh
+        run: |
+          dotnet publish Lemnis.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "Build failed; retrying without Windows Hello support (same as build.bat does)"
+            Remove-Item publish, obj, bin -Recurse -Force -ErrorAction SilentlyContinue
+            dotnet publish Lemnis.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:UseWindowsHello=false -o publish
+            if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed" }
+          }
+
+      - name: Put the exe where the installer script expects it
+        shell: pwsh
+        run: Copy-Item publish\Lemnis.exe Lemnis.exe
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --no-progress -y
+
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DMyAppVersion=${{ steps.ver.outputs.version }}" installer\Lemnis.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
+
+      - name: Zip the plain exe too
+        shell: pwsh
+        run: Compress-Archive -Path publish\Lemnis.exe -DestinationPath Lemnis-win-x64.zip
+
+      - name: Checksum file for the in-app updater
+        shell: pwsh
+        run: (Get-FileHash Lemnis-win-x64.zip -Algorithm SHA256).Hash.ToLower() | Set-Content -NoNewline Lemnis-win-x64.zip.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lemnis-Installer
+          path: |
+            dist/Lemnis-Setup.exe
+            Lemnis-win-x64.zip
+            Lemnis-win-x64.zip.sha256
+
+      - name: Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/Lemnis-Setup.exe
+            Lemnis-win-x64.zip
+            Lemnis-win-x64.zip.sha256

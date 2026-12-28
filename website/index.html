@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lemnis — The calm, fast browser for Windows</title>
+  <meta name="description" content="Lemnis brings the calm, minimal workspace of Search Browser to Windows 10 &amp; 11 — with Spaces, unlimited pinned tabs, Dynamic Island, Mindmap History, and smart Dark Mode.">
+  <!-- Remove noindex when ready to appear on Google Search -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#top">
+        <img src="logo.png" alt="Lemnis logo" width="24" height="24">
+        <span>Lemnis</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#history">History</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle theme" title="Toggle light/dark">
+          <span class="moon" aria-hidden="true">☾</span>
+          <span class="sun" aria-hidden="true">☀</span>
+        </button>
+        <a class="btn btn-primary btn-sm" href="#download">Download for Windows</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="eyebrow">Built for Windows 10 &amp; 11 · Powered by WebView2</div>
+      <h1>A quieter place<br>to browse the web.</h1>
+      <p class="lead">
+        Inspired by Search Browser for Mac, re-crafted natively for Windows.
+        Spaces, unlimited pinned tabs, a Dynamic Island player, Mindmap History, and smart Dark Mode — all local, fast, and distraction-free.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#download">Download Lemnis for Windows</a>
+        <a class="btn btn-ghost" href="#features">Explore features</a>
+      </div>
+      <div class="hero-meta">Windows 10 / 11 (x64) · Single-file executable · No account required</div>
+
+      <div class="window-wrap" aria-label="Interactive Lemnis browser preview">
+        <div class="win" id="demoWin">
+          <div class="win-top">
+            <div class="win-nav">
+              <button type="button" title="Back" aria-label="Back">←</button>
+              <button type="button" title="Forward" aria-label="Forward">→</button>
+              <button type="button" title="Reload" aria-label="Reload">⟳</button>
+            </div>
+            <div class="win-addr" id="demoAddr">https://lemnis.app/welcome</div>
+            <div class="win-island" id="demoIsland" title="Hover or click to toggle">
+              <span class="island-dot"></span>
+              <span id="islandLabel">♫ Focus Flow — Playing</span>
+            </div>
+            <div class="win-lights" aria-hidden="true">
+              <span class="gear">⚙</span>
+              <i class="dot min"></i>
+              <i class="dot max"></i>
+              <i class="dot cls"></i>
+            </div>
+          </div>
+
+          <div class="win-body">
+            <aside class="win-side" id="demoSide">
+              <div class="pins-grid" id="demoPins">
+                <button type="button" class="pin active" data-url="https://github.com" data-title="GitHub">G</button>
+                <button type="button" class="pin" data-url="https://docs.microsoft.com" data-title="Docs">D</button>
+                <button type="button" class="pin" data-url="https://news.ycombinator.com" data-title="Hacker News">Y</button>
+                <button type="button" class="pin" data-url="https://www.youtube.com" data-title="YouTube">▶</button>
+                <button type="button" class="pin" data-url="https://linear.app" data-title="Linear">L</button>
+                <button type="button" class="pin" data-url="https://figma.com" data-title="Figma">F</button>
+                <button type="button" class="pin" data-url="https://notion.so" data-title="Notion">N</button>
+                <button type="button" class="pin" data-url="https://open.spotify.com" data-title="Spotify">S</button>
+              </div>
+              <div class="side-label">TABS</div>
+              <div class="side-tabs" id="demoTabs">
+                <div class="stab active">Lemnis for Windows</div>
+                <div class="stab">Design Inspiration</div>
+                <div class="stab">Release Notes</div>
+                <div class="stab">New tab</div>
+              </div>
+              <div class="side-foot">
+                <div class="spaces" id="demoSpaces">
+                  <button type="button" class="sp active" data-space="Work" title="Work space" style="--c:#171717"></button>
+                  <button type="button" class="sp" data-space="Study" title="Study space" style="--c:#2563eb"></button>
+                  <button type="button" class="sp" data-space="Play" title="Play space" style="--c:#10b981"></button>
+                </div>
+                <div class="side-icons">
+                  <button type="button" id="demoDarkBtn" title="Toggle Smart Dark Mode for this site">☾</button>
+                  <span title="Extensions">🧩</span>
+                </div>
+              </div>
+            </aside>
+
+            <section class="win-page" id="demoPage">
+              <div class="page-head">
+                <div>
+                  <div class="page-kicker" id="demoSpaceName">Work Space · Local-first</div>
+                  <h2 id="demoPageTitle">Welcome to Lemnis</h2>
+                </div>
+                <div class="seg" role="tablist">
+                  <button type="button" class="active" data-view="classic">Classic</button>
+                  <button type="button" data-view="mind">Mindmap</button>
+                </div>
+              </div>
+              <div class="page-content" id="demoClassic">
+                <div class="hist-row"><span>10:42 PM</span><strong>Lemnis — Calm Browser for Windows</strong><em>lemnis.app</em></div>
+                <div class="hist-row"><span>10:15 PM</span><strong>Search Browser Design Notes</strong><em>github.com</em></div>
+                <div class="hist-row"><span>09:50 PM</span><strong>WebView2 Release Documentation</strong><em>learn.microsoft.com</em></div>
+                <div class="hist-row"><span>09:12 PM</span><strong>Typography &amp; Contrast Systems</strong><em>smashingmagazine.com</em></div>
+              </div>
+              <div class="page-mind" id="demoMind" hidden>
+                <svg viewBox="0 0 600 220" aria-hidden="true">
+                  <path d="M300,110 Q210,110 140,62" class="edge" style="--ec:#2563eb"/>
+                  <path d="M300,110 Q210,110 140,158" class="edge" style="--ec:#10b981"/>
+                  <path d="M300,110 Q390,110 460,62" class="edge" style="--ec:#f59e0b"/>
+                  <path d="M300,110 Q390,110 460,158" class="edge" style="--ec:#ec4899"/>
+                </svg>
+                <div class="mnode root" style="left:50%;top:50%">History</div>
+                <div class="mnode" style="left:23%;top:28%"><i style="background:#2563eb"></i>github.com <span>14</span></div>
+                <div class="mnode" style="left:23%;top:72%"><i style="background:#10b981"></i>docs.microsoft.com <span>9</span></div>
+                <div class="mnode" style="left:77%;top:28%"><i style="background:#f59e0b"></i>youtube.com <span>22</span></div>
+                <div class="mnode" style="left:77%;top:72%"><i style="background:#ec4899"></i>figma.com <span>6</span></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="section-head">
+        <h2>Thoughtfully built for how Windows actually feels.</h2>
+        <p>Every detail — from snap layouts and touchpad momentum to contrast over gradients — is tuned so you stay focused.</p>
+      </div>
+      <div class="bento">
+        <article class="card wide reveal">
+          <div class="badge">Navigation</div>
+          <h3>One-flick Space &amp; History gestures</h3>
+          <p>Two-finger touchpad swipes step cleanly between Spaces (one flick = one Space, no runaway momentum) and glide smoothly backward and forward with a subtle edge badge. Automatically steps aside on sites like YouTube that handle their own gestures.</p>
+        </article>
+        <article class="card reveal">
+          <div class="badge">Tabs</div>
+          <h3>Unlimited pinned tabs</h3>
+          <p>Four icons per row, wrapping cleanly downward with instant local persistence and full sync across every <code>Ctrl+N</code> window.</p>
+        </article>
+        <article class="card reveal">
+          <div class="badge">Media</div>
+          <h3>Dynamic Island</h3>
+          <p>A sleek top-edge pill for playing media and live downloads — with smart previous/next buttons that work on YouTube, Shorts, YouTube Music, and Spotify.</p>
+        </article>
+        <article class="card reveal">
+          <div class="badge">Appearance</div>
+          <h3>Smart semantic Dark Mode</h3>
+          <p>Toggle per site right next to Extensions (moon/sun). Re-colors light backgrounds and dark text intelligently while keeping images, videos, logos, and dark headers crisp.</p>
+        </article>
+        <article class="card wide reveal">
+          <div class="badge">Multitasking</div>
+          <h3>Chrome-style tab tear-off &amp; Windows Snap</h3>
+          <p>Drag any tab out to spawn a new window, drag it right back into another window's tab bar to merge it, and snap Lemnis cleanly into half- or quarter-screen Windows layouts down to 400px wide.</p>
+        </article>
+        <article class="card reveal">
+          <div class="badge">Sign-in</div>
+          <h3>Linked OAuth popups</h3>
+          <p>Google, Microsoft, Apple, and GitHub sign-in popups stay linked to their opener tab so authentication completes and closes seamlessly.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section split" id="history">
+      <div class="split-copy reveal">
+        <div class="badge">History</div>
+        <h2>Two ways to retrace your steps.</h2>
+        <p>Switch effortlessly between the familiar chronological <strong>Classic</strong> list and an interactive radial <strong>Mindmap</strong> grouped by domain. Pan, zoom, search, expand, or jump straight back to any page — 100% in-process inside <code>lemnis://history</code>.</p>
+      </div>
+      <div class="split-art reveal">
+        <div class="stat-grid">
+          <div class="stat"><strong>4</strong><span>Pinned tabs per row, unlimited rows</span></div>
+          <div class="stat"><strong>0</strong><span>Telemetry servers or accounts</span></div>
+          <div class="stat"><strong>2</strong><span>History modes: Classic &amp; Mindmap</span></div>
+          <div class="stat"><strong>1</strong><span>Single-file Windows executable</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="privacy">
+      <div class="section-head">
+        <h2>Private by design. Local by default.</h2>
+        <p>No Lemnis cloud account, no analytics, no telemetry server. Your history, bookmarks, pins, and settings live on your PC.</p>
+      </div>
+      <div class="privacy-grid">
+        <div class="pitem reveal">
+          <h4>Stays on your PC</h4>
+          <p>Browsing history, Spaces, pinned sites, themes, and custom per-site CSS are stored locally as plain files under your Windows profile.</p>
+        </div>
+        <div class="pitem reveal">
+          <h4>uBlock Origin Lite ready</h4>
+          <p>Built-in extension dock with support for Chrome Web Store &amp; Edge Add-ons, including uBlock Origin Lite, Bitwarden, Proton Pass, and 1Password.</p>
+        </div>
+        <div class="pitem reveal">
+          <h4>Transparent engine</h4>
+          <p>Powered by Microsoft Edge WebView2 with optional per-Space profile isolation so work and personal cookies stay cleanly separated.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section download" id="download">
+      <div class="dl-card reveal">
+        <div>
+          <div class="badge">Windows 10 &amp; 11 · x64</div>
+          <h2>Ready for a calmer browser?</h2>
+          <p>Self-contained single-file executable. Includes .NET runtime and runs directly on Windows 10/11 with WebView2. Updating an existing install is one double-click via <code>deploy.bat</code>.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://github.com/ayanokoji17-tech/Lemnis/releases/latest/download/Lemnis.exe">Download Lemnis.exe</a>
+            <a class="btn btn-ghost" href="https://github.com/ayanokoji17-tech/Lemnis/blob/main/deploy.bat">Get deploy.bat updater</a>
+          </div>
+          <p class="dl-note">Requires .NET 8 SDK only if building from source (`build.bat` / `deploy.bat`).</p>
+        </div>
+        <div class="dl-logo">
+          <img src="logo.png" alt="Lemnis icon" width="110" height="110">
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="section-head">
+        <h2>Frequently asked questions</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>How is Lemnis different from Search Browser on Mac?</summary>
+          <p>Lemnis is inspired by Search Browser's calm, minimal aesthetic, but built natively with WPF + WebView2 for Windows 10 &amp; 11 — adding Windows Snap optimization, Dynamic Island, Mindmap History, smart per-site Dark Mode, and precision touchpad gesture tuning.</p>
+        </details>
+        <details>
+          <summary>Does Lemnis send my browsing data anywhere?</summary>
+          <p>No. Lemnis operates no accounts, analytics, or telemetry servers. All history, bookmarks, pinned tabs, and settings stay local on your PC.</p>
+        </details>
+        <details>
+          <summary>How do I update my existing Lemnis install?</summary>
+          <p>Run <code>deploy.bat</code> in the Lemnis source folder. It automatically detects your installed <code>Lemnis.exe</code>, builds the latest release, backs up the previous executable, swaps it in, and relaunches Lemnis.</p>
+        </details>
+        <details>
+          <summary>Do Chrome extensions and Google sign-in popups work?</summary>
+          <p>Yes. Lemnis supports extensions via the dock next to Settings, and keeps Google/Microsoft/Apple/GitHub OAuth popups linked to their opener tab so sign-ins complete cleanly.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-inner">
+      <div class="brand">
+        <img src="logo.png" alt="" width="20" height="20">
+        <span>Lemnis</span>
+      </div>
+      <span>Made for Windows 10 &amp; 11 · Inspired by Search Browser</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

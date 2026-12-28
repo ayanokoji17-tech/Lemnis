@@ -1,0 +1,10 @@
+// Type-check stub only (the real QRCoder 1.4.3 comes from NuGet on Windows).
+namespace QRCoder {
+public class QRCodeData : System.IDisposable { public void Dispose() {} }
+public class QRCodeGenerator : System.IDisposable {
+  public enum ECCLevel { L, M, Q, H }
+  public QRCodeData CreateQrCode(string plainText, ECCLevel eccLevel) => new QRCodeData();
+  public void Dispose() {}
+}
+public class PngByteQRCode { public PngByteQRCode(QRCodeData d) {} public byte[] GetGraphic(int pixelsPerModule) => new byte[0]; }
+}

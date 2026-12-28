@@ -1,0 +1,34 @@
+// Type-check stub only (the real System.Speech 8.0.0 comes from NuGet on Windows).
+namespace System.Speech.Synthesis {
+public enum SynthesizerState { Ready, Speaking, Paused }
+public class SpeakCompletedEventArgs : System.EventArgs {}
+public class Prompt {}
+public class SpeechSynthesizer : System.IDisposable {
+  public SynthesizerState State => SynthesizerState.Ready;
+  public event System.EventHandler<SpeakCompletedEventArgs>? SpeakCompleted;
+  public void SetOutputToDefaultAudioDevice() {}
+  public Prompt SpeakAsync(string text) { SpeakCompleted?.Invoke(this, new SpeakCompletedEventArgs()); return new Prompt(); }
+  public void SpeakAsyncCancelAll() {}
+  public void Pause() {} public void Resume() {} public void Dispose() {}
+}
+}
+namespace System.Speech.Recognition {
+public enum RecognizeMode { Single, Multiple }
+public class Grammar {}
+public class DictationGrammar : Grammar {}
+public class RecognitionResult { public string Text => ""; public float Confidence => 0f; }
+public class SpeechRecognizedEventArgs : System.EventArgs { public RecognitionResult Result => new RecognitionResult(); }
+public class RecognizeCompletedEventArgs : System.EventArgs {}
+public class SpeechRecognitionEngine : System.IDisposable {
+  public System.TimeSpan InitialSilenceTimeout { get; set; }
+  public System.TimeSpan BabbleTimeout { get; set; }
+  public System.TimeSpan EndSilenceTimeout { get; set; }
+  public event System.EventHandler<SpeechRecognizedEventArgs>? SpeechRecognized;
+  public event System.EventHandler<RecognizeCompletedEventArgs>? RecognizeCompleted;
+  public void SetInputToDefaultAudioDevice() {}
+  public void LoadGrammar(Grammar g) {}
+  public void RecognizeAsync(RecognizeMode m) { SpeechRecognized?.Invoke(this, new SpeechRecognizedEventArgs()); RecognizeCompleted?.Invoke(this, new RecognizeCompletedEventArgs()); }
+  public void RecognizeAsyncCancel() {}
+  public void Dispose() {}
+}
+}
