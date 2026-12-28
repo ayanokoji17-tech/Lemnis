@@ -126,7 +126,7 @@ public partial class MainWindow
     var tn = ((t && t.tagName) || '').toLowerCase();
     return tn === 'input' || tn === 'textarea' || tn === 'select' || !!(t && t.isContentEditable);
   }
-  var __qbOwnSwipeHosts = ['youtube.com','youtu.be','instagram.com','twitter.com','x.com','reddit.com','tiktok.com','open.spotify.com','photos.google.com','maps.google.com','figma.com','canva.com','notion.so','discord.com'];
+  var __qbOwnSwipeHosts = ['instagram.com','twitter.com','x.com','reddit.com','tiktok.com','open.spotify.com','photos.google.com','maps.google.com','figma.com','canva.com','notion.so','discord.com'];
   function __qbSiteHasOwnSwipe() {
     try {
       var h = (location.hostname || '').toLowerCase();

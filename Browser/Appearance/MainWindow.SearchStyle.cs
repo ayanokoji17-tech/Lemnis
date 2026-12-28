@@ -82,6 +82,7 @@ public partial class MainWindow
 
         bool column = _settings.SidebarVisible && _settings.VerticalTabs;
         _hairline!.Visibility = column ? Visibility.Visible : Visibility.Collapsed;
+        _hairline!.Opacity = _settings.UseGradient ? 0.18 : 1.0;
         HorizontalTabBar.Margin = new Thickness(0, 0, TopBarControlsWidth, 0);
         if (_topAddressBar != null)
             _topAddressBar.Visibility = _settings.VerticalTabs ? Visibility.Visible : Visibility.Collapsed;
@@ -100,16 +101,24 @@ public partial class MainWindow
         return (start, end, angle, dark);
     }
 
-    // New tab screen and infinity sign take the browser's gradient.
+    // New tab screen lets the Window's single continuous ShellBrush flow seamlessly through the top bar, sidebar, and page.
     private void ApplyNewTabGradient()
     {
         var (start, end, angle, dark) = BrowserGradientColors();
-        var dotColors = ThemeStopColors();
-        Brush page = _settings.UseGradient && dotColors.Count >= 3
-            ? MultiStopBrush(dotColors, angle, 0xFF)
-            : new LinearGradientBrush(start, end, angle);
-        DiaOverlay.Background = page;
-        ZenOverlay.Background = page;
+        if (_settings.UseGradient)
+        {
+            DiaOverlay.Background = Brushes.Transparent;
+            ZenOverlay.Background = Brushes.Transparent;
+        }
+        else
+        {
+            var dotColors = ThemeStopColors();
+            Brush page = dotColors.Count >= 3
+                ? MultiStopBrush(dotColors, angle, 0xFF)
+                : new LinearGradientBrush(start, end, angle);
+            DiaOverlay.Background = page;
+            ZenOverlay.Background = page;
+        }
         // same hues, pushed lighter (or darker) so the sign stays readable on top
         var ink = dark ? Colors.White : Colors.Black;
         InfinityMark.Stroke = new LinearGradientBrush(BlendColor(start, ink, 0.55), BlendColor(end, ink, 0.35), 0);

@@ -46,7 +46,7 @@ public partial class MainWindow
 
     private static readonly string[] OwnSwipeNavHosts =
     {
-        "youtube.com", "youtu.be", "instagram.com", "twitter.com", "x.com",
+        "instagram.com", "twitter.com", "x.com",
         "reddit.com", "tiktok.com", "open.spotify.com", "photos.google.com",
         "maps.google.com", "figma.com", "canva.com", "notion.so", "discord.com"
     };
