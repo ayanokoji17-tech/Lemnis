@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lemnis — The calm, fast browser for Windows</title>
   <meta name="description" content="Lemnis is a calm, minimal, fast browser built natively for Windows 10 &amp; 11 — with Spaces, unlimited pinned tabs, Dynamic Island, Mindmap History, and smart Dark Mode.">
-  <!-- Remove noindex when ready to appear on Google Search -->
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="stylesheet" href="styles.css">
@@ -217,12 +216,12 @@
         <div>
           <div class="badge">Windows 10 &amp; 11 · x64</div>
           <h2>Ready for a calmer browser?</h2>
-          <p>Self-contained single-file executable. Includes .NET runtime and runs directly on Windows 10/11 with WebView2. Updating an existing install is one double-click via <code>deploy.bat</code>.</p>
+          <p>Self-contained single-file executable. Double-click to run directly on Windows 10/11 — no extra runtimes needed, and updates install automatically in the background.</p>
           <div class="cta-row">
             <a class="btn btn-primary" href="https://github.com/ayanokoji17-tech/Lemnis/releases/latest/download/Lemnis.exe">Download Lemnis.exe</a>
-            <a class="btn btn-ghost" href="https://github.com/ayanokoji17-tech/Lemnis/blob/main/deploy.bat">Get deploy.bat updater</a>
+            <a class="btn btn-ghost" href="https://github.com/ayanokoji17-tech/Lemnis/releases/latest">All Release Files</a>
           </div>
-          <p class="dl-note">Requires .NET 8 SDK only if building from source (`build.bat` / `deploy.bat`).</p>
+          <p class="dl-note">Free for Windows 10 &amp; 11 (x64) · Verified SHA-256 automatic updates.</p>
         </div>
         <div class="dl-logo">
           <img src="logo.png" alt="Lemnis icon" width="110" height="110">
@@ -244,8 +243,8 @@
           <p>No. Lemnis operates no accounts, analytics, or telemetry servers. All history, bookmarks, pinned tabs, and settings stay local on your PC.</p>
         </details>
         <details>
-          <summary>How do I update my existing Lemnis install?</summary>
-          <p>Run <code>deploy.bat</code> in the Lemnis source folder. It automatically detects your installed <code>Lemnis.exe</code>, builds the latest release, backs up the previous executable, swaps it in, and relaunches Lemnis.</p>
+          <summary>How do updates work?</summary>
+          <p>Lemnis automatically checks for new versions on launch, verifies the download with SHA-256, and seamlessly installs the update the next time you close the browser.</p>
         </details>
         <details>
           <summary>Do Chrome extensions and Google sign-in popups work?</summary>
