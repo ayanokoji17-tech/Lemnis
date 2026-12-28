@@ -821,6 +821,20 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color])
                         }
                     }
                     break;
+                case "ext.install":
+                    {
+                        string extId = Prop(root, "id");
+                        string extStore = Prop(root, "store");
+                        if (string.IsNullOrWhiteSpace(extStore)) extStore = "chrome";
+                        if (extId.Length > 0)
+                        {
+                            if (ExtensionStore.Load().Any(x => x.Id == extId))
+                                OpenExtensionsWindow();
+                            else
+                                _ = InstallFromStorePageAsync(extId, extStore);
+                        }
+                    }
+                    break;
             }
         }
         catch

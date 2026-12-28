@@ -358,18 +358,92 @@ public partial class MainWindow
 
     // ---------------------------------------------------------------- store install
 
-    /// <summary>When a store detail page is open, offers a one-click "Add" (the store's own button only works in Chrome/Edge).</summary>
+    /// <summary>When a store detail page is open, turns the store's own "Add to Chrome" / "Get" button into a working "Add to Lemnis" button and offers the toast.</summary>
     private void MaybeOfferStoreInstall(BrowserTab tab)
     {
         if (!_settings.ExtensionsEnabled) return;
         var r = ExtensionStore.StoreRefFromUrl(tab.Url);
-        if (r == null || r.Value.Id == _lastOfferedExtId) return;
+        if (r == null) return;
         var (id, store) = r.Value;
+        bool installed = ExtensionStore.Load().Any(x => x.Id == id);
+        InjectStoreButtonHook(tab, id, store, installed);
+        if (id == _lastOfferedExtId) return;
         _lastOfferedExtId = id;
-        if (ExtensionStore.Load().Any(x => x.Id == id))
+        if (installed)
             ShowToast("This extension is already in Lemnis", OpenExtensionsWindow, "Manage", 6);
         else
             ShowToast("Add this extension to Lemnis?", () => _ = InstallFromStorePageAsync(id, store), "Add", 15);
+    }
+
+    private static void InjectStoreButtonHook(BrowserTab tab, string id, string store, bool installed)
+    {
+        var core = tab.View?.CoreWebView2;
+        if (core == null) return;
+        string idJson = JsonSerializer.Serialize(id);
+        string storeJson = JsonSerializer.Serialize(store);
+        string wantLabel = installed ? "Added to Lemnis" : "Add to Lemnis";
+        string labelJson = JsonSerializer.Serialize(wantLabel);
+        string js = $$"""
+(function () {
+  const extId = {{idJson}};
+  const extStore = {{storeJson}};
+  const targetLabel = {{labelJson}};
+  const isInstalled = {{(installed ? "true" : "false")}};
+  const matcher = /^(add to chrome|get|add to edge|install|remove from chrome|added to lemnis|add to lemnis)$/i;
+
+  function patchText(btn, label) {
+    const walker = document.createTreeWalker(btn, NodeFilter.SHOW_TEXT);
+    let node, patched = false;
+    while ((node = walker.nextNode())) {
+      const t = (node.textContent || '').trim();
+      if (matcher.test(t)) {
+        if (node.textContent.trim() !== label) node.textContent = label;
+        patched = true;
+      }
+    }
+    if (!patched && matcher.test((btn.textContent || '').trim())) {
+      btn.textContent = label;
+    }
+    btn.setAttribute('aria-label', label);
+  }
+
+  function hookButtons() {
+    const buttons = document.querySelectorAll('button, [role="button"]');
+    for (const btn of buttons) {
+      const txt = (btn.innerText || btn.textContent || '').replace(/\s+/g, ' ').trim();
+      const aria = (btn.getAttribute('aria-label') || '').trim();
+      const isStoreBtn = matcher.test(txt) || /^(add to chrome|add to edge|get)$/i.test(aria);
+      if (!isStoreBtn) continue;
+      if (btn.dataset.qbExtId === extId && btn.dataset.qbExtLabel === targetLabel) continue;
+      btn.dataset.qbExtId = extId;
+      btn.dataset.qbExtLabel = targetLabel;
+      patchText(btn, targetLabel);
+      if (btn.dataset.qbExtWired !== '1') {
+        btn.dataset.qbExtWired = '1';
+        btn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          try {
+            window.chrome.webview.postMessage(JSON.stringify({
+              type: 'ext.install',
+              id: btn.dataset.qbExtId,
+              store: extStore
+            }));
+          } catch (err) {}
+        }, true);
+      }
+    }
+  }
+
+  window.__qbExtHook && window.__qbExtHook.disconnect && window.__qbExtHook.disconnect();
+  hookButtons();
+  const obs = new MutationObserver(() => hookButtons());
+  if (document.documentElement) obs.observe(document.documentElement, { childList: true, subtree: true });
+  window.__qbExtHook = obs;
+})();
+""";
+        try { _ = core.ExecuteScriptAsync(js); } catch { }
     }
 
     private async Task InstallFromStorePageAsync(string id, string store = "chrome")
@@ -401,6 +475,7 @@ public partial class MainWindow
         {
             _extInstalling.Remove(id);
             RefreshExtensionsWindow();
+            if (_active != null) MaybeOfferStoreInstall(_active);
         }
     }
 
