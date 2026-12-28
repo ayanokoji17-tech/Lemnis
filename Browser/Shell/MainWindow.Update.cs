@@ -22,15 +22,15 @@ public partial class MainWindow
     private const string UpdatePublicKeyXml = "";
 
     /// <summary>
-    /// GitHub repo that hosts the releases, as "owner/name". It must be public. With this set, Lemnis checks the repo's latest
-    /// release every time it opens and stages the new build by itself. Leave it as the placeholder to use the feed address in Settings instead.
+    /// GitHub repo that hosts the releases, as "owner/name". It must be public. Used as a fallback if the GitHub Pages
+    /// update manifest (UpdateLinkUrl) cannot be reached.
     /// </summary>
-    private const string UpdateGitHubRepo = "";
+    private const string UpdateGitHubRepo = "ayanokoji17-tech/Lemnis";
     /// <summary>
-    /// Built-in address of the update file (latest.json) on any website you control, for example "https://your-site.netlify.app/latest.json".
-    /// Lemnis checks it every time it opens. Leave empty to use the "Update feed URL" from Settings instead. Must be https.
+    /// Built-in address of the update file (latest.json) hosted on the Lemnis GitHub Pages site.
+    /// Lemnis checks it every time it opens. Must be https.
     /// </summary>
-    private const string UpdateLinkUrl = "";
+    private const string UpdateLinkUrl = "https://ayanokoji17-tech.github.io/Lemnis/latest.json";
     private string UpdateFeedAddress => UpdateLinkUrl.Length > 0 ? UpdateLinkUrl : (_settings.UpdateFeedUrl ?? "").Trim();
 
     private static bool GitHubUpdatesConfigured =>
@@ -46,22 +46,28 @@ public partial class MainWindow
         try
         {
             if (!_settings.AutoUpdate) return;
-            if (GitHubUpdatesConfigured)
-            {
-                // every launch, quietly, a few seconds after the window is up
-                await Task.Delay(TimeSpan.FromSeconds(10));
-                await CheckGitHubUpdateAsync(quiet: true);
-                return;
-            }
-            if (UpdateFeedAddress.Length == 0) return;
+            if (UpdateFeedAddress.Length == 0 && !GitHubUpdatesConfigured) return;
             await Task.Delay(TimeSpan.FromSeconds(10));   // every launch, after the window is up
             await CheckForUpdateAsync(quiet: true);
         }
         catch { /* best effort */ }
     }
 
-    private Task CheckForUpdateAsync(bool quiet) =>
-        GitHubUpdatesConfigured ? CheckGitHubUpdateAsync(quiet) : CheckFeedUpdateAsync(quiet);
+    private async Task CheckForUpdateAsync(bool quiet)
+    {
+        if (UpdateFeedAddress.Length > 0)
+        {
+            bool ok = await CheckFeedUpdateAsync(quiet: true);
+            if (ok) return;
+        }
+        if (GitHubUpdatesConfigured)
+        {
+            await CheckGitHubUpdateAsync(quiet);
+            return;
+        }
+        if (UpdateFeedAddress.Length > 0 && !quiet)
+            await CheckFeedUpdateAsync(quiet: false);
+    }
 
     /// <summary>
     /// Looks at the latest GitHub release of UpdateGitHubRepo. A release counts when its tag (v0.14.125) is newer than this build and it has a
@@ -204,12 +210,12 @@ public partial class MainWindow
         catch { return 0; }
     }
 
-    private async Task CheckFeedUpdateAsync(bool quiet)
+    private async Task<bool> CheckFeedUpdateAsync(bool quiet)
     {
         try
         {
             var feedUrl = UpdateFeedAddress;
-            if (!feedUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) { if (!quiet) ShowToast("Update feed must be an https:// address."); return; }
+            if (!feedUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) { if (!quiet) ShowToast("Update feed must be an https:// address."); return false; }
 
             using var doc = JsonDocument.Parse(await UpdateHttp.GetStringAsync(feedUrl));
             var root = doc.RootElement;
@@ -217,22 +223,22 @@ public partial class MainWindow
             string url = root.GetProperty("url").GetString() ?? "";
             string sha = (root.GetProperty("sha256").GetString() ?? "").ToLowerInvariant();
             string sig = root.TryGetProperty("signature", out var sg) ? sg.GetString() ?? "" : "";
-            if (sha.Length != 64) { if (!quiet) ShowToast("Update file has no valid sha256; ignored."); return; }
+            if (sha.Length != 64) { if (!quiet) ShowToast("Update file has no valid sha256; ignored."); return false; }
 
             var current = typeof(MainWindow).Assembly.GetName().Version ?? new Version(0, 0);
             if (!Version.TryParse(ver, out var latest) || latest <= current)
             {
                 if (!quiet) ShowToast("Lemnis is up to date.");
-                return;
+                return true;
             }
-            if (!url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) return;
+            if (!url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) return false;
             // staged rollout: "rollout": 10 in latest.json means only ~10% of installs take it yet; 0 pauses it. "Check now" always takes it.
             int rollout = root.TryGetProperty("rollout", out var ro) && ro.TryGetInt32(out var rv) ? Math.Clamp(rv, 0, 100) : 100;
-            if (quiet && UpdateBucket() >= rollout) return;
+            if (quiet && UpdateBucket() >= rollout) return true;
             if (File.Exists(Path.Combine(StagedDir, ".version")) && File.ReadAllText(Path.Combine(StagedDir, ".version")).Trim() == ver)
             {
                 if (!quiet) ShowToast($"Version {ver} is ready; it installs when you close Lemnis.");
-                return;
+                return true;
             }
 
             // With a signing key built in, the signature over the hash text must check out. Without one, the https address
@@ -243,7 +249,7 @@ public partial class MainWindow
                 rsa.FromXmlString(UpdatePublicKeyXml);
                 if (sig.Length == 0 || !rsa.VerifyData(Encoding.UTF8.GetBytes(sha), Convert.FromBase64String(sig),
                         HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1))
-                { if (!quiet) ShowToast("Update signature is not valid; ignored."); return; }
+                { if (!quiet) ShowToast("Update signature is not valid; ignored."); return true; }
             }
 
             Directory.CreateDirectory(UpdateRoot);
@@ -255,7 +261,7 @@ public partial class MainWindow
             string actual;
             await using (var fs = File.OpenRead(zipPath))
                 actual = Convert.ToHexString(await SHA256.HashDataAsync(fs)).ToLowerInvariant();
-            if (actual != sha) { File.Delete(zipPath); if (!quiet) ShowToast("Update download failed its checksum; ignored."); return; }
+            if (actual != sha) { File.Delete(zipPath); if (!quiet) ShowToast("Update download failed its checksum; ignored."); return true; }
 
             if (Directory.Exists(StagedDir)) Directory.Delete(StagedDir, true);
             Directory.CreateDirectory(StagedDir);
@@ -274,10 +280,12 @@ public partial class MainWindow
             File.Delete(zipPath);
             File.WriteAllText(Path.Combine(StagedDir, ".version"), ver);
             ShowToast($"Lemnis {ver} downloaded. It installs when you close the app.", seconds: 8);
+            return true;
         }
         catch (Exception ex)
         {
             if (!quiet) ShowToast("Update check failed: " + Trunc(ex.Message, 80));
+            return false;
         }
     }
 
