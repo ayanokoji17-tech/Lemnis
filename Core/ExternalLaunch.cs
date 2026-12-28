@@ -188,24 +188,29 @@ public static class DefaultBrowser
         catch { return false; }
     }
 
-    /// <summary>True when Windows currently sends https links to Lemnis.</summary>
+    /// <summary>True when Windows currently sends both http and https links to Lemnis.</summary>
     public static bool IsDefault()
     {
         try
         {
-            using var k = Registry.CurrentUser.OpenSubKey(
+            using var httpsKey = Registry.CurrentUser.OpenSubKey(
                 @"Software\Microsoft\Windows\Shell\Associations\UrlAssociations\https\UserChoice");
-            return string.Equals(k?.GetValue("ProgId") as string, UrlProgId, StringComparison.OrdinalIgnoreCase);
+            using var httpKey = Registry.CurrentUser.OpenSubKey(
+                @"Software\Microsoft\Windows\Shell\Associations\UrlAssociations\http\UserChoice");
+            bool httpsOk = string.Equals(httpsKey?.GetValue("ProgId") as string, UrlProgId, StringComparison.OrdinalIgnoreCase);
+            bool httpOk = string.Equals(httpKey?.GetValue("ProgId") as string, UrlProgId, StringComparison.OrdinalIgnoreCase);
+            return httpsOk && httpOk;
         }
         catch { return false; }
     }
 
-    /// <summary>If the exe was moved, point the registration at the new location so links keep working.</summary>
+    /// <summary>Registers Lemnis if missing (HKCU only, no admin), or updates paths if the exe was moved.</summary>
     public static void RefreshIfStale()
     {
         try
         {
-            if (!IsRegistered() || ExePath.Length == 0) return;
+            if (ExePath.Length == 0 || RunFlags.Bench || RunFlags.IsGuest) return;
+            if (!IsRegistered()) { Register(); return; }
             using var k = Registry.CurrentUser.OpenSubKey(@"Software\Classes\" + UrlProgId + @"\shell\open\command");
             string? cmd = k?.GetValue("") as string;
             if (cmd == null || !cmd.Contains(ExePath, StringComparison.OrdinalIgnoreCase)) Register();
@@ -254,7 +259,10 @@ public static class DefaultBrowser
             using (var k = Registry.CurrentUser.CreateSubKey(@"Software\RegisteredApplications"))
                 k.SetValue(AppName, ClientKey + @"\Capabilities");
 
-            // "Open with" list for html / pdf / svg files, and the per-exe entry Windows looks up
+            // "Open with" list for http/https links and html / pdf / svg files, and the per-exe entry Windows looks up
+            foreach (var scheme in new[] { "http", "https" })
+                using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\" + scheme + @"\OpenWithProgids"))
+                    k.SetValue(UrlProgId, Array.Empty<byte>(), RegistryValueKind.None);
             foreach (var ext in new[] { ".htm", ".html", ".xhtml", ".pdf", ".svg" })
                 using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\" + ext + @"\OpenWithProgids"))
                     k.SetValue(HtmlProgId, Array.Empty<byte>(), RegistryValueKind.None);
@@ -279,6 +287,9 @@ public static class DefaultBrowser
             if (exeName.Length > 0) Registry.CurrentUser.DeleteSubKeyTree(@"Software\Classes\Applications\" + exeName, false);
             using (var k = Registry.CurrentUser.OpenSubKey(@"Software\RegisteredApplications", true))
                 k?.DeleteValue(AppName, false);
+            foreach (var scheme in new[] { "http", "https" })
+                using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Classes\" + scheme + @"\OpenWithProgids", true))
+                    k?.DeleteValue(UrlProgId, false);
             foreach (var ext in new[] { ".htm", ".html", ".xhtml", ".pdf", ".svg" })
                 using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Classes\" + ext + @"\OpenWithProgids", true))
                     k?.DeleteValue(HtmlProgId, false);
