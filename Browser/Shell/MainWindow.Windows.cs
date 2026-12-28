@@ -176,8 +176,8 @@ public partial class MainWindow
             var edge = main.TryFindResource("BorderSubtleBrush") as System.Windows.Media.Brush ?? System.Windows.Media.Brushes.Transparent;
             var markPath = new System.Windows.Shapes.Path
             {
-                Data = System.Windows.Media.Geometry.Parse("M32,16 C26,6 6,2 6,16 C6,30 26,26 32,16 C38,6 58,2 58,16 C58,30 38,26 32,16 Z"),
-                Width = 46, Height = 23, Stretch = System.Windows.Media.Stretch.Uniform, StrokeThickness = 3.5,
+                Data = System.Windows.Media.Geometry.Parse("M32,30 C22,13 3,10 3,29 C3,48 22,48 32,30 C42,12 61,10 61,29 C61,48 42,48 32,30 Z M20,1 L20,39 C20,46 25,50 33,50 L46,50"),
+                Width = 46, Height = 40, Stretch = System.Windows.Media.Stretch.Uniform, StrokeThickness = 3.5,
                 StrokeLineJoin = System.Windows.Media.PenLineJoin.Round, Stroke = markBrush,
                 VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0),
             };

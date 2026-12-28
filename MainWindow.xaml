@@ -1727,11 +1727,11 @@
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                         <Viewbox Width="38" Height="32" Margin="0,0,12,0" VerticalAlignment="Center">
                                             <Canvas Width="64" Height="56">
-                                                <!-- L + Infinity (lemniscate) monogram colored dynamically by the active background gradient -->
-                                                <Path x:Name="InfinityMark" Data="M32,27 C24,14 4,10 4,27 C4,44 24,40 32,27 C40,14 60,10 60,27 C60,44 40,40 32,27 Z"
+                                                <!-- L + infinity monogram colored dynamically by the active background gradient -->
+                                                <Path x:Name="InfinityMark" Data="M32,30 C22,13 3,10 3,29 C3,48 22,48 32,30 C42,12 61,10 61,29 C61,48 42,48 32,30 Z"
                                                       StrokeThickness="5.2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                                       Stroke="{DynamicResource TextBrush}"/>
-                                                <Path x:Name="LemnisLMark" Data="M22,5 L22,42 C22,47 26,50 32,50 L44,50"
+                                                <Path x:Name="LemnisLMark" Data="M20,1 L20,39 C20,46 25,50 33,50 L46,50"
                                                       StrokeThickness="5.2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                                       Stroke="{DynamicResource TextBrush}"/>
                                             </Canvas>
