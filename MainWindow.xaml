@@ -1725,9 +1725,17 @@
                                         <DropShadowEffect BlurRadius="22" ShadowDepth="4" Opacity="0.14" Color="#000000"/>
                                     </Border.Effect>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Image Source="browser_logo.png" Width="30" Height="30" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality"/>
-                                        <Path x:Name="InfinityMark" Data="M32,16 C26,6 6,2 6,16 C6,30 26,26 32,16 C38,6 58,2 58,16 C58,30 38,26 32,16 Z"
-                                              Width="0" Height="0" Visibility="Collapsed"/>
+                                        <Viewbox Width="38" Height="32" Margin="0,0,12,0" VerticalAlignment="Center">
+                                            <Canvas Width="64" Height="56">
+                                                <!-- L + Infinity (lemniscate) monogram colored dynamically by the active background gradient -->
+                                                <Path x:Name="InfinityMark" Data="M32,27 C24,14 4,10 4,27 C4,44 24,40 32,27 C40,14 60,10 60,27 C60,44 40,40 32,27 Z"
+                                                      StrokeThickness="5.2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                      Stroke="{DynamicResource TextBrush}"/>
+                                                <Path x:Name="LemnisLMark" Data="M22,5 L22,42 C22,47 26,50 32,50 L44,50"
+                                                      StrokeThickness="5.2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                      Stroke="{DynamicResource TextBrush}"/>
+                                            </Canvas>
+                                        </Viewbox>
                                         <TextBlock Text="Lemnis" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="26" FontWeight="SemiBold"
                                                    VerticalAlignment="Center" Opacity="0.96"/>
                                     </StackPanel>

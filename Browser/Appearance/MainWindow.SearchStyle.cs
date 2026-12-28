@@ -119,9 +119,11 @@ public partial class MainWindow
             DiaOverlay.Background = page;
             ZenOverlay.Background = page;
         }
-        // same hues, pushed lighter (or darker) so the sign stays readable on top
+        // same hues, pushed lighter (or darker) so the L + infinity mark stays readable and changes with the bg gradient
         var ink = dark ? Colors.White : Colors.Black;
-        InfinityMark.Stroke = new LinearGradientBrush(BlendColor(start, ink, 0.55), BlendColor(end, ink, 0.35), 0);
+        var markBrush = new LinearGradientBrush(BlendColor(start, ink, 0.55), BlendColor(end, ink, 0.35), 0);
+        InfinityMark.Stroke = markBrush;
+        LemnisLMark.Stroke = markBrush;
     }
 
     /// <summary>The new tab screen's page brush and infinity-sign ink, so extra windows (Ctrl+N) look exactly like a new tab.</summary>
