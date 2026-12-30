@@ -254,6 +254,16 @@ public partial class MainWindow
         AddRow("Tabs", "newtabs", "New tabs", "\uE710", "\uE8A7",
             "Open popups in a small window", "Sized popups open cleanly in their own window",
             PopupsInSmallWindowCheck, extraWords: "popup window");
+        AddRow("Tabs", "closing", "Closing and switching", "\uE8BB", "\uE737",
+            "Tab position", "Show tabs horizontally across the top like Chrome, or vertically in the sidebar",
+            SettingCombo(new[] { "Horizontal", "Vertical" },
+                () => _settings.VerticalTabs ? "Vertical" : "Horizontal",
+                v =>
+                {
+                    _settings.VerticalTabs = v == "Vertical";
+                    ApplyLayoutState(animate: true);
+                }),
+            extraWords: "tab position horizontal vertical top side chrome");
         var tabLayoutWrap = new WrapPanel();
         DetachParent(TabLayoutButton);
         DetachParent(SidebarSizeButton);
