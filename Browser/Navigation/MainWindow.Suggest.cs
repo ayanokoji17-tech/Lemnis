@@ -8,7 +8,7 @@ public partial class MainWindow
     // The dropdown of suggestions was removed (0.14.131). Only inline host completion is left.
     private void WireSuggestions()
     {
-        foreach (var box in new[] { AddressBox, CompactAddressBox, DiaBox, ZenBox }) AttachHostCompletion(box);
+        foreach (var box in new[] { AddressBox, CompactAddressBox, HorizontalAddressBox, DiaBox, ZenBox }) AttachHostCompletion(box);
     }
 
     private void AttachHostCompletion(TextBox box)

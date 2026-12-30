@@ -28,7 +28,7 @@ public partial class MainWindow
         if (TryFindResource("GhostButton") is Style st) _pageMenuButton.Style = st;
         System.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(_pageMenuButton, true);
         _pageMenuButton.Click += (_, _) => OpenPageMenu(_pageMenuButton);
-        TopNavArrows.Children.Add(_pageMenuButton);
+        AddressControlHost.Children.Add(_pageMenuButton);
     }
 
     private void OpenPageMenu(FrameworkElement? anchor)

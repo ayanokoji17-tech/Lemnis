@@ -125,6 +125,7 @@ public partial class MainWindow
         string text = url ?? "";
         AddressBox.Text = text;
         CompactAddressBox.Text = text;
+        HorizontalAddressBox.Text = text;
         if (_topAddressBox != null && !_topAddressBox.IsKeyboardFocused) _topAddressBox.Text = text;
         UpdateSiteInfoButton();
     }
@@ -145,6 +146,9 @@ public partial class MainWindow
         BackButton.IsEnabled = back;
         ForwardButton.IsEnabled = fwd;
         ReloadButton.IsEnabled = hasPage;
+        HorizontalBackButton.IsEnabled = back;
+        HorizontalForwardButton.IsEnabled = fwd;
+        HorizontalReloadButton.IsEnabled = hasPage;
         IconBackBtn.IsEnabled = back;
         IconForwardBtn.IsEnabled = fwd;
         IconReloadBtn.IsEnabled = hasPage;
@@ -155,7 +159,9 @@ public partial class MainWindow
 
     private void UpdateLoadingIndicator()
     {
-        LoadingBar.Visibility = _active?.IsLoading == true ? Visibility.Visible : Visibility.Collapsed;
+        var visibility = _active?.IsLoading == true ? Visibility.Visible : Visibility.Collapsed;
+        LoadingBar.Visibility = visibility;
+        HorizontalLoadingBar.Visibility = visibility;
     }
 
     private async Task EnsureTabInitAsync(BrowserTab tab)

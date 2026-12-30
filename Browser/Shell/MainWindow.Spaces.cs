@@ -37,6 +37,7 @@ public partial class MainWindow
 
         _syncingSelection = true;
         SpaceList.SelectedItem = space;
+        HorizontalSpaceCombo.SelectedItem = space;
         TabList.ItemsSource = space.Tabs;
         TopTabList.ItemsSource = space.Tabs;
         IconTabList.ItemsSource = space.Tabs;

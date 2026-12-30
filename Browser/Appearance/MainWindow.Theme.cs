@@ -14,6 +14,15 @@ namespace Lemnis;
 
 public partial class MainWindow
 {
+    private Panel AddressControlHost => _settings.VerticalTabs ? TopNavArrows : HorizontalAddressActions;
+
+    private void MoveAddressControl(Button? button)
+    {
+        if (button is null || ReferenceEquals(button.Parent, AddressControlHost)) return;
+        (button.Parent as Panel)?.Children.Remove(button);
+        AddressControlHost.Children.Add(button);
+    }
+
     // ---------------------------------------------------------------- theme & settings UI
 
     private static Color ParseColor(string? text, Color fallback)
@@ -309,10 +318,11 @@ public partial class MainWindow
         bool sidebarOn = _settings.SidebarVisible;
         bool wide = _settings.WideSidebar;
         bool vertical = _settings.VerticalTabs;
+        bool sidebarVisible = sidebarOn && vertical;
 
-        Sidebar.Visibility = sidebarOn ? Visibility.Visible : Visibility.Collapsed;
+        Sidebar.Visibility = sidebarVisible ? Visibility.Visible : Visibility.Collapsed;
         GridLength targetWidth;
-        if (!sidebarOn)
+        if (!sidebarVisible)
         {
             SidebarColumn.MinWidth = 0;
             SidebarColumn.MaxWidth = double.PositiveInfinity;
@@ -364,24 +374,32 @@ public partial class MainWindow
 
         HorizontalTabBar.Visibility = vertical ? Visibility.Collapsed : Visibility.Visible;
         SidebarTabsPanel.Visibility = vertical ? Visibility.Visible : Visibility.Collapsed;
+        HorizontalAddressRow.Visibility = vertical ? Visibility.Collapsed : Visibility.Visible;
+        HorizontalPinsRow.Visibility = vertical ? Visibility.Collapsed : Visibility.Visible;
+        SidebarToggleBtn.Visibility = vertical ? Visibility.Visible : Visibility.Collapsed;
+        PlaceSiteInfoButton(horizontal: !vertical);
+        MoveAddressControl(_homeButton);
+        MoveAddressControl(_micButton);
+        MoveAddressControl(_pageMenuButton);
 
         // Nav arrows sit in top strip except when in Icons-Only mode (which has its own vertical nav stack)
-        bool showTopNavArrows = !sidebarOn || wide || !vertical;
+        bool showTopNavArrows = vertical && (!sidebarVisible || wide);
         TopNavArrows.Visibility = showTopNavArrows ? Visibility.Visible : Visibility.Collapsed;
 
-        // Show compact address bar in top strip whenever sidebar's AddressBox is not visible (unless _topAddressBar is already shown)
-        bool sidebarAddressVisible = sidebarOn && wide;
+        // The horizontal layout gets its own full-width Chrome-style navigation and pinned-site rows.
+        bool sidebarAddressVisible = sidebarVisible && wide;
         bool hasTopAddressBar = _topAddressBar != null && vertical;
         CompactAddressHost.Visibility = !hasTopAddressBar && !sidebarAddressVisible && vertical ? Visibility.Visible : Visibility.Collapsed;
-        TitleText.Visibility = hasTopAddressBar || !vertical || (!sidebarAddressVisible && vertical) ? Visibility.Collapsed : Visibility.Visible;
+        TitleText.Visibility = vertical && sidebarAddressVisible && !hasTopAddressBar ? Visibility.Visible : Visibility.Collapsed;
         if (IconBackBtn.Parent is FrameworkElement iconNavStack)
-            iconNavStack.Visibility = hasTopAddressBar ? Visibility.Collapsed : Visibility.Visible;
+            iconNavStack.Visibility = vertical && !hasTopAddressBar ? Visibility.Visible : Visibility.Collapsed;
 
-        ViewportOuterFrame.Margin = sidebarOn ? new Thickness(0, 0, 10, 10) : new Thickness(10, 0, 10, 10);
+        ViewportOuterFrame.Margin = sidebarVisible ? new Thickness(0, 0, 10, 10) : new Thickness(10, 0, 10, 10);
 
         ApplySplitLayout();
         UpdateToolbarState();
         ApplySearchStyle();
+        TopStripRow.Height = new GridLength(!vertical ? 104 : _settings.SearchStyle ? 34 : 38);
     }
 
     private void ToggleSidebar()
@@ -428,5 +446,6 @@ public partial class MainWindow
             : (_current?.Name ?? "Default") + " · Shared profile";
         if (_isolationActive != _settings.IsolateSpaceProfiles) profile += " (restart to apply)";
         ProfileModeText.Text = profile;
+        HorizontalProfileModeText.Text = profile;
     }
 }

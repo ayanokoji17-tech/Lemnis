@@ -38,6 +38,16 @@ public partial class MainWindow
         TopNavArrows.Children.Add(_siteInfoButton);
     }
 
+    private void PlaceSiteInfoButton(bool horizontal)
+    {
+        if (_siteInfoButton is null) return;
+        Panel target = horizontal ? HorizontalAddressActions : TopNavArrows;
+        if (ReferenceEquals(_siteInfoButton.Parent, target)) return;
+        (_siteInfoButton.Parent as Panel)?.Children.Remove(_siteInfoButton);
+        if (horizontal) target.Children.Insert(0, _siteInfoButton);
+        else target.Children.Add(_siteInfoButton);
+    }
+
     private SiteSecurity SecurityOf(BrowserTab? tab)
     {
         string? url = tab?.Url;

@@ -162,7 +162,12 @@ public partial class MainWindow
             case "l":
                 if (duplicate) return true;
                 CloseOverlays();
-                if (_settings.SidebarVisible && _settings.WideSidebar)
+                if (!_settings.VerticalTabs)
+                {
+                    HorizontalAddressBox.Focus();
+                    HorizontalAddressBox.SelectAll();
+                }
+                else if (_settings.SidebarVisible && _settings.WideSidebar)
                 {
                     ShowAddressPill();
                     AddressBox.Focus();

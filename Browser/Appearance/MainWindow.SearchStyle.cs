@@ -86,7 +86,7 @@ public partial class MainWindow
         WebArea.Margin = new Thickness(0);
         Dispatcher.BeginInvoke(RefreshBookmarkBar);
         SpaceStripe.Visibility = Visibility.Collapsed;
-        TopStripRow.Height = new GridLength(34);
+        TopStripRow.Height = new GridLength(_settings.VerticalTabs ? 34 : 104);
 
         bool column = _settings.SidebarVisible && _settings.VerticalTabs;
         _hairline!.Visibility = column ? Visibility.Visible : Visibility.Collapsed;

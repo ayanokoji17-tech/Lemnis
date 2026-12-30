@@ -79,8 +79,11 @@ public partial class MainWindow
             if (TryFindResource("GhostButton") is Style st) _micButton.Style = st;
             System.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(_micButton, true);
             _micButton.Click += (_, _) => ToggleVoiceSearch();
-            int at = _homeButton != null ? TopNavArrows.Children.IndexOf(_homeButton) : TopNavArrows.Children.IndexOf(ReloadButton);
-            TopNavArrows.Children.Insert(at >= 0 ? at + 1 : TopNavArrows.Children.Count, _micButton);
+            var host = AddressControlHost;
+            int at = _settings.VerticalTabs
+                ? _homeButton != null ? host.Children.IndexOf(_homeButton) : host.Children.IndexOf(ReloadButton)
+                : -1;
+            host.Children.Insert(at >= 0 ? at + 1 : host.Children.Count, _micButton);
         }
         _micButton.Visibility = Visibility.Visible;
     }

@@ -11,11 +11,17 @@ public partial class MainWindow
 {
     private void WirePinDrop()
     {
-        PinList.AllowDrop = true;
-        PinList.Background = Brushes.Transparent;   // an ItemsControl only receives drops over painted pixels
-        PinList.DragEnter += PinList_DragOver;
-        PinList.DragOver += PinList_DragOver;
-        PinList.Drop += (s, e) =>
+        WirePinDrop(PinList);
+        WirePinDrop(HorizontalPinList);
+    }
+
+    private void WirePinDrop(ItemsControl pinList)
+    {
+        pinList.AllowDrop = true;
+        pinList.Background = Brushes.Transparent;   // an ItemsControl only receives drops over painted pixels
+        pinList.DragEnter += PinList_DragOver;
+        pinList.DragOver += PinList_DragOver;
+        pinList.Drop += (s, e) =>
         {
             if (!e.Data.GetDataPresent(TabDragFormat) || e.Data.GetData(TabDragFormat) is not BrowserTab tab) return;
             e.Handled = true;

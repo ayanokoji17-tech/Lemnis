@@ -27,11 +27,17 @@ public partial class MainWindow
 
         WireAddressInput(AddressBox);
         WireAddressInput(CompactAddressBox);
+        WireAddressInput(HorizontalAddressBox);
         SearchButton.Click += async (s, e) => await NavigateActiveAsync(AddressBox.Text);
+        HorizontalGoButton.Click += async (s, e) => await NavigateActiveAsync(HorizontalAddressBox.Text);
 
         BackButton.Click += (s, e) => GoBackActive();
         ForwardButton.Click += (s, e) => GoForwardActive();
         ReloadButton.Click += (s, e) => ReloadActive();
+        HorizontalBackButton.Click += (s, e) => GoBackActive();
+        HorizontalForwardButton.Click += (s, e) => GoForwardActive();
+        HorizontalReloadButton.Click += (s, e) => ReloadActive();
+        HorizontalStarButton.Click += (_, _) => OnStarClicked();
         IconBackBtn.Click += (s, e) => GoBackActive();
         IconForwardBtn.Click += (s, e) => GoForwardActive();
         IconReloadBtn.Click += (s, e) => ReloadActive();
@@ -91,6 +97,11 @@ public partial class MainWindow
         };
 
         AddSpaceButton.Click += (s, e) => OpenSpaceEditPopover(null);
+        HorizontalAddSpaceButton.Click += (s, e) => OpenSpaceEditPopover(null);
+        HorizontalRenameSpaceButton.Click += (s, e) => OpenSpaceEditPopover(_current);
+        HorizontalSpaceColorButton.Click += (s, e) => ToggleSpaceColorPopover();
+        HorizontalPrevSpaceButton.Click += async (s, e) => await SwitchSpaceByAsync(-1);
+        HorizontalNextSpaceButton.Click += async (s, e) => await SwitchSpaceByAsync(1);
         SpaceHeaderBtn.Click += (s, e) => OpenSpaceEditPopover(_current);
         PrevSpaceBtn.Click += async (s, e) => await SwitchSpaceByAsync(-1);
         NextSpaceBtn.Click += async (s, e) => await SwitchSpaceByAsync(1);
@@ -122,6 +133,17 @@ public partial class MainWindow
                 CloseOverlays();
                 await SwitchSpaceAsync(sp);
             }
+        };
+        HorizontalSpaceCombo.SelectionChanged += async (_, _) =>
+        {
+            if (_syncingSelection || !_ready) return;
+            if (HorizontalSpaceCombo.SelectedItem is SpaceInfo sp && sp != _current)
+                await SwitchSpaceAsync(sp);
+        };
+        HorizontalPinScroll.PreviewMouseWheel += (_, e) =>
+        {
+            HorizontalPinScroll.ScrollToHorizontalOffset(HorizontalPinScroll.HorizontalOffset - e.Delta);
+            e.Handled = true;
         };
         TabList.SelectionChanged += TabSelectionChanged;
         TopTabList.SelectionChanged += TabSelectionChanged;
@@ -244,9 +266,11 @@ public partial class MainWindow
                     _pins.Add(p);
             PinList.ItemsSource = _pins;
             IconPinList.ItemsSource = _pins;
+            HorizontalPinList.ItemsSource = _pins;
             HomeQuickPins.ItemsSource = _pins;
 
             SpaceList.ItemsSource = _spaces;
+            HorizontalSpaceCombo.ItemsSource = _spaces;
             foreach (var saved in (_parentSpaces ?? _settings.Spaces).ToList())
             {
                 var sp = _secondary ? CloneSpaceForNewWindow(saved) : saved;   // an extra window gets its own copy of each Space (own tabs, own pins)

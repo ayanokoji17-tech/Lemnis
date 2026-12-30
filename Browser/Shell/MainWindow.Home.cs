@@ -33,8 +33,9 @@ public partial class MainWindow
             if (TryFindResource("GhostButton") is Style st) _homeButton.Style = st;
             System.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(_homeButton, true);
             _homeButton.Click += (_, _) => GoHome();
-            int at = TopNavArrows.Children.IndexOf(ReloadButton);
-            TopNavArrows.Children.Insert(at >= 0 ? at + 1 : TopNavArrows.Children.Count, _homeButton);
+            var host = AddressControlHost;
+            int at = _settings.VerticalTabs ? host.Children.IndexOf(ReloadButton) : -1;
+            host.Children.Insert(at >= 0 ? at + 1 : host.Children.Count, _homeButton);
         }
         _homeButton.Visibility = Visibility.Visible;
     }

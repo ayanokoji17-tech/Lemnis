@@ -39,6 +39,8 @@ public partial class MainWindow
         _starButton.Visibility = page ? Visibility.Visible : Visibility.Collapsed;
         _starButton.Content = ActiveBookmark() != null ? "\uE735" : "\uE734";
         _starButton.ToolTip = "Bookmark this page";
+        HorizontalStarButton.Visibility = page ? Visibility.Visible : Visibility.Collapsed;
+        HorizontalStarButton.Content = ActiveBookmark() != null ? "\uE735" : "\uE734";
     }
 
     private void BookmarksChanged()
