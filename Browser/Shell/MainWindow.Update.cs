@@ -56,9 +56,17 @@ public partial class MainWindow
 
     private async Task CheckForUpdateAsync(bool quiet)
     {
+        // A manual check must consult GitHub directly; an older but reachable Pages manifest
+        // otherwise counts as success and silently prevents the GitHub release fallback.
+        if (!quiet && string.IsNullOrWhiteSpace(_settings.UpdateFeedUrl) && GitHubUpdatesConfigured)
+        {
+            await CheckGitHubUpdateAsync(quiet: false);
+            return;
+        }
+
         if (UpdateFeedAddress.Length > 0)
         {
-            bool ok = await CheckFeedUpdateAsync(quiet: true);
+            bool ok = await CheckFeedUpdateAsync(quiet);
             if (ok) return;
         }
         if (GitHubUpdatesConfigured)
@@ -98,7 +106,7 @@ public partial class MainWindow
             var current = typeof(MainWindow).Assembly.GetName().Version ?? new Version(0, 0);
             if (!Version.TryParse(ver, out var latest) || latest <= current)
             {
-                if (!quiet) ShowToast("Lemnis is up to date.");
+                if (!quiet) ShowToast("No updates available. You're up to date, my friend.");
                 return;
             }
             string staged = Path.Combine(StagedDir, ".version");
@@ -153,6 +161,7 @@ public partial class MainWindow
                 { if (!quiet) ShowToast("Update signature is not valid; ignored."); return; }
             }
 
+            if (!quiet) ShowToast($"Lemnis {ver} update available. Downloading now.", seconds: 8);
             await StageVerifiedZipAsync(ver, url, sha, quiet);
         }
         catch (Exception ex)
@@ -229,7 +238,7 @@ public partial class MainWindow
             var current = typeof(MainWindow).Assembly.GetName().Version ?? new Version(0, 0);
             if (!Version.TryParse(ver, out var latest) || latest <= current)
             {
-                if (!quiet) ShowToast("Lemnis is up to date.");
+                if (!quiet) ShowToast("No updates available. You're up to date, my friend.");
                 return true;
             }
             if (!url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) return false;

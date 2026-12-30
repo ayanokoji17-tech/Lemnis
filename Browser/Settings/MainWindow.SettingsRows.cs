@@ -499,7 +499,17 @@ public partial class MainWindow
             "Update feed address", "Optional HTTPS manifest override; leave empty to use Lemnis' built-in update feed",
             feedBox, advanced: true, extraWords: "update feed url");
         var updNowBtn = MakeDialogButton("Check for updates now");
-        updNowBtn.Click += async (_, _) => await CheckForUpdateAsync(quiet: false);
+        updNowBtn.Click += async (_, _) =>
+        {
+            updNowBtn.IsEnabled = false;
+            updNowBtn.Content = "Checking...";
+            try { await CheckForUpdateAsync(quiet: false); }
+            finally
+            {
+                updNowBtn.Content = "Check for updates now";
+                updNowBtn.IsEnabled = true;
+            }
+        };
         AddRow("About", "updates", "Updates", "\uE777", "\uE72C",
             "Check now", "Looks for a newer version right away",
             updNowBtn, extraWords: "update check now");
