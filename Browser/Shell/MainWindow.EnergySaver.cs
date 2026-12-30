@@ -23,14 +23,12 @@ public partial class MainWindow
         }
     }
 
-    partial void AddMoreSettingsRowsLater20()
+    private void AddEnergySaverSettingsRows()
     {
         AddRow("Tabs", "energy", "Energy saver", "\uE945", "\uE83F",
             "Energy saver", "Puts background tabs to sleep after 1 minute (instead of the normal idle time) to save battery. Playing and keep-awake tabs stay awake",
-            SettingCombo(EnergyChoices, _settings.EnergySaver, v => _settings.EnergySaver = v),
+            SettingCombo(EnergyChoices, () => _settings.EnergySaver, v => _settings.EnergySaver = v),
             extraWords: "energy saver battery power saving sleep tabs laptop efficiency");
-        AddMoreSettingsRowsLater21();
     }
 
-    partial void AddMoreSettingsRowsLater21();
 }

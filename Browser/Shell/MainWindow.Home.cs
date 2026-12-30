@@ -39,18 +39,16 @@ public partial class MainWindow
         _homeButton.Visibility = Visibility.Visible;
     }
 
-    partial void AddMoreSettingsRowsLater21()
+    private void AddHomeSettingsRows()
     {
         AddRow("General", "home", "Home", "\uE80F", "\uE80F",
             "Homepage", "Address that the Home button, Alt+Home and >home open. Empty = the Lemnis start page. New tabs still open the start page",
-            SettingText(_settings.HomePageUrl, v => _settings.HomePageUrl = v, 300),
+            SettingText(() => _settings.HomePageUrl, v => _settings.HomePageUrl = v, 300),
             extraWords: "homepage home page start address url");
         AddRow("General", "home", "Home", "\uE80F", "\uE80F",
             "Show Home button", "Adds a Home button next to Reload",
-            SettingCheck(_settings.ShowHomeButton, v => { _settings.ShowHomeButton = v; UpdateHomeButton(); }),
+            SettingCheck(() => _settings.ShowHomeButton, v => { _settings.ShowHomeButton = v; UpdateHomeButton(); }),
             extraWords: "home button toolbar homepage");
-        AddMoreSettingsRowsLater22();
     }
 
-    partial void AddMoreSettingsRowsLater22();
 }

@@ -209,8 +209,6 @@ public class PinnedSite : INotifyPropertyChanged
     {
         var candidates = new List<string>
         {
-            $"https://www.google.com/s2/favicons?domain={Uri.EscapeDataString(host)}&sz=64",
-            $"https://www.google.com/s2/favicons?domain_url={Uri.EscapeDataString("https://" + host)}&sz=64",
             $"https://{host}/favicon.ico"
         };
         if (!host.StartsWith("www.", StringComparison.OrdinalIgnoreCase))
@@ -432,7 +430,7 @@ public class BrowserSettings
     public bool BakedUBlock { get; set; } = true;
     /// <summary>Set when the owner removes the built-in uBlock Origin Lite, so it is not reinstalled.</summary>
     public bool BakedUBlockRemoved { get; set; } = false;
-    /// <summary>Speed first (0.14.48): skips the RAM-saving switches (process-per-site, renderer limit, no back/forward cache) and asks the engine for GPU rasterization. Uses more RAM. Restart to apply.</summary>
+    /// <summary>Speed first (0.14.48): skips RAM-saving switches and overrides the GPU blocklist. Uses more RAM. Restart to apply.</summary>
     public bool SpeedFirst { get; set; } = false;
     /// <summary>Memory-saving Chromium switches (process-per-site, renderer limit, no back/forward cache).</summary>
     public bool LowMemoryMode { get; set; } = true;
@@ -443,12 +441,14 @@ public class BrowserSettings
     /// <summary>Extra raw Chromium switches appended to the engine command line (advanced).</summary>
     public string ExtraBrowserArguments { get; set; } = "";
     public DateTime LastExtensionUpdateCheck { get; set; } = DateTime.MinValue;
-    /// <summary>Daily check for a newer signed build (see MainWindow.Update.cs). Needs UpdateFeedUrl.</summary>
+    /// <summary>Checks for updates on launch using the built-in feed or the custom URL below.</summary>
     public bool AutoUpdate { get; set; } = true;
-    /// <summary>HTTPS address of the update feed JSON: {"version","url","sha256","signature"}. Empty = updates off.</summary>
+    /// <summary>Optional HTTPS update feed override. Empty uses the built-in Lemnis feed.</summary>
     public string UpdateFeedUrl { get; set; } = "";
     public DateTime LastUpdateCheck { get; set; } = DateTime.MinValue;
     public List<HistoryEntry> History { get; set; } = new();
+    /// <summary>One exact HTTP(S) URL per line; future visits are excluded from history.</summary>
+    public string HistoryExcludedUrls { get; set; } = "";
     /// <summary>Deleted on the history page: remembered so folder sync does not bring them back.</summary>
     public List<string> HistoryDeleted { get; set; } = new();
     public DateTime HistoryClearedAt { get; set; }
@@ -494,7 +494,7 @@ public class BrowserSettings
     public double GradientAngle { get; set; } = 45;
     public bool TintWindowWithSpace { get; set; } = true;
     public bool UseLetterFavicons { get; set; } = false;
-    /// <summary>"None", "Noise", "Grain", "Paper", "Matte" or "Glossy": a texture laid over the window background, the sidebar and the new tab page.</summary>
+    /// <summary>Selected procedural texture (None disables it), over the window background, sidebar, and new-tab page.</summary>
     public string BackgroundTexture { get; set; } = "None";
     /// <summary>1-100: how strong the texture is.</summary>
     public int TextureStrength { get; set; } = 50;
@@ -556,6 +556,8 @@ public class BrowserSettings
     public bool BlockAutoplaySound { get; set; } = false;
     /// <summary>Custom keyboard shortcuts: action id (e.g. "t", "S+n") -> new combo id ("S+q"), 0.14.55.</summary>
     public Dictionary<string, string> CustomShortcuts { get; set; } = new();
+    /// <summary>Custom website shortcuts: combo id (e.g. "S+q") -> an HTTP(S) URL.</summary>
+    public Dictionary<string, string> CustomUrlShortcuts { get; set; } = new();
     /// <summary>Default page font (empty = each site's own) and minimum font size in px (0 = off), 0.14.56.</summary>
     public string PageFont { get; set; } = "";
     public int MinFontSize { get; set; } = 0;
@@ -758,6 +760,7 @@ public class BrowserTab : INotifyPropertyChanged
 
     public WebView2 View { get; private set; }
     public bool IsPrivate { get; }
+    public long FaviconGeneration { get; set; }
 
     /// <summary>True when the page was unloaded (WebView2 disposed) to free memory; it reloads from Url when opened.</summary>
     public bool Discarded { get; set; }

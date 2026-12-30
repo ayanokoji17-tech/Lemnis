@@ -1,4 +1,4 @@
-﻿LEMNIS: DISCLAIMER AND PRIVACY NOTE (version 0.14.123)
+﻿LEMNIS: DISCLAIMER AND PRIVACY NOTE (version 0.14.139)
 
 DISCLAIMER
 Lemnis is provided "as is", without warranty of any kind. To the extent the law allows, its developer is not liable for loss or damage from using it.
@@ -11,10 +11,10 @@ WHAT CAN BE SENT TO OTHERS
 These services receive your IP address along with the data described.
 - Websites you visit, as in any browser.
 - Your search engine (Ecosia by default): what you search for.
-- Google favicon service: the domain names of pinned sites, to fetch their icons.
 - Google Translate: the address or selected text you choose to translate.
 - Wiktionary: a word you choose to define.
 - Chrome Web Store (Google) and Edge Add-ons (Microsoft): extension IDs, when installing and when checking for updates. uBlock Origin Lite is installed automatically unless you remove it.
-- Microsoft Edge WebView2, the web engine: SmartScreen (phishing protection, on by default) checks addresses with Microsoft, and the engine may send diagnostic data according to your Windows settings.
-- Feeds you add to Infinite Folders, a secure DNS provider if you turn one on, and an update server only if one is configured.
+- Microsoft Edge WebView2, the web engine: SmartScreen (phishing protection, on by default) checks addresses with Microsoft. Optional diagnostics follow your Windows Diagnostic data setting; required reliability data may still be sent. Lemnis disables automatic WebView2 crash-dump uploads.
+- The Lemnis updater checks its built-in GitHub Pages feed at launch by default and may query GitHub Releases as a fallback. It requests release metadata, not browsing history; the update archive is downloaded only when an update is available.
+- Feeds you add to Infinite Folders and a secure DNS provider if you turn one on.
 - Extensions you install send whatever their own policies describe.

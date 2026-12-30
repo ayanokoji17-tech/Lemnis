@@ -46,22 +46,20 @@ public partial class MainWindow
         Close();
     }
 
-    partial void AddMoreSettingsRowsLater11()
+    private void AddExitClearSettingsRows()
     {
         AddRow("Privacy", "exitclear", "Clear on exit", "\uE74D", "\uE74D",
             "Clear browsing history on exit", "Deletes the history list when Lemnis closes",
-            SettingCheck(_settings.ExitClearHistory, v => _settings.ExitClearHistory = v), extraWords: "clear delete history close exit quit automatically");
+            SettingCheck(() => _settings.ExitClearHistory, v => _settings.ExitClearHistory = v), extraWords: "clear delete history close exit quit automatically");
         AddRow("Privacy", "exitclear", "Clear on exit", "\uE74D", "\uE74D",
             "Clear cookies and site data on exit", "Signs you out of sites when Lemnis closes",
-            SettingCheck(_settings.ExitClearCookies, v => _settings.ExitClearCookies = v), extraWords: "clear delete cookies site data close exit quit sign out");
+            SettingCheck(() => _settings.ExitClearCookies, v => _settings.ExitClearCookies = v), extraWords: "clear delete cookies site data close exit quit sign out");
         AddRow("Privacy", "exitclear", "Clear on exit", "\uE74D", "\uE74D",
             "Clear cached files on exit", "Deletes cached images and files when Lemnis closes",
-            SettingCheck(_settings.ExitClearCache, v => _settings.ExitClearCache = v), extraWords: "clear delete cache cached files close exit quit");
+            SettingCheck(() => _settings.ExitClearCache, v => _settings.ExitClearCache = v), extraWords: "clear delete cache cached files close exit quit");
         AddRow("Privacy", "exitclear", "Clear on exit", "\uE74D", "\uE74D",
             "Clear download list on exit", "Removes the list of downloads (files stay on disk)",
-            SettingCheck(_settings.ExitClearDownloads, v => _settings.ExitClearDownloads = v), extraWords: "clear delete downloads list close exit quit");
-        AddMoreSettingsRowsLater12();
+            SettingCheck(() => _settings.ExitClearDownloads, v => _settings.ExitClearDownloads = v), extraWords: "clear delete downloads list close exit quit");
     }
 
-    partial void AddMoreSettingsRowsLater12();
 }

@@ -130,15 +130,13 @@ public partial class MainWindow
         win.ShowDialog();
     }
 
-    partial void AddMoreSettingsRowsLater12()
+    private void AddSearchEngineSettingsRows()
     {
         var open = MakeDialogButton("Manage…");
         open.Click += (_, _) => OpenSearchEnginesDialog();
         AddRow("Browsing", "search", "Searching", "\uE721", "\uE721",
             "Search engines and @keywords", "Add your own engines and search them with @keyword in the address bar",
             open, extraWords: "search engines keyword shortcut add custom default wikipedia youtube");
-        AddMoreSettingsRowsLater13();
     }
 
-    partial void AddMoreSettingsRowsLater13();
 }

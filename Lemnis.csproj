@@ -43,7 +43,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="app.ico" />
     <Resource Include="browser_logo.png" />
+    <Resource Include="browser_logo_mark.png" />
     <EmbeddedResource Include="DISCLAIMER-AND-PRIVACY.txt" LogicalName="about.txt" />
     <EmbeddedResource Include="THIRD-PARTY-NOTICES.txt" LogicalName="notices.txt" />
   </ItemGroup>

@@ -5,13 +5,15 @@ using System.Windows.Media.Imaging;
 
 namespace Lemnis;
 
-// Background texture: 24 procedural textures (Noise, Grain, Paper, Matte, Glossy, Marble, Denim, Stripes, etc.)
-// laid over the window background, the sidebar and the new tab page (the web page itself is left alone).
-// Settings > Appearance picks the texture and the strength. Every texture is generated in code with no image files.
+// Background texture: 24 procedural textures laid over the shell and new-tab background, beneath browser controls.
+// The web page itself is left alone.
+// The sidebar colour popover and Settings > Themes select textures; the settings panel also controls strength.
+// Every texture is generated in code with no image files.
 public partial class MainWindow
 {
     private Border? _textureLayer;
     private ComboBox? _textureCombo;
+    private ComboBox? _sidebarTextureCombo;
     private Slider? _textureSlider;
     private static readonly string[] TextureNames =
     {
@@ -22,24 +24,24 @@ public partial class MainWindow
         "Matte",
         "Glossy",
         "Marble",
+        "Concrete",
+        "Terrazzo",
+        "Brushed Metal",
+        "Carbon Fiber",
         "Denim",
+        "Linen",
+        "Wood",
+        "Cork",
         "Stripes",
         "Horizontal Stripes",
         "Diagonal Stripes",
-        "Linen",
-        "Carbon Fiber",
-        "Brushed Metal",
         "Grid",
         "Crosshatch",
         "Dots",
         "Checker",
         "Herringbone",
         "Honeycomb",
-        "Waves",
-        "Wood",
-        "Concrete",
-        "Terrazzo",
-        "Cork"
+        "Wave"
     };
     private static readonly Dictionary<string, Brush> TextureBrushes = new();
 
@@ -48,36 +50,29 @@ public partial class MainWindow
         _textureLayer = new Border { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
         Grid.SetRow(_textureLayer, 0);
         Grid.SetRowSpan(_textureLayer, 2);
-        Panel.SetZIndex(_textureLayer, 40);   // above the sidebar and the new tab page, below the island
-        Root.Children.Add(_textureLayer);
+        Root.Children.Insert(0, _textureLayer);
 
-        var head = new TextBlock { Text = "Background texture", FontSize = 12, Margin = new Thickness(0, 2, 0, 0) };
-        head.SetResourceReference(TextBlock.ForegroundProperty, "SubtleBrush");
         _textureCombo = new ComboBox { Margin = new Thickness(0, 4, 0, 6) };
         foreach (var n in TextureNames) _textureCombo.Items.Add(n);
+        _sidebarTextureCombo = SidebarTextureCombo;
+        foreach (var n in TextureNames) _sidebarTextureCombo.Items.Add(n);
+        if (_settings.BackgroundTexture == "Waves") _settings.BackgroundTexture = "Wave";
         string cur = TextureNames.Contains(_settings.BackgroundTexture) ? _settings.BackgroundTexture : "None";
         _textureCombo.SelectedItem = cur;
-        var strengthLabel = new TextBlock { Text = "Texture strength (also on the sidebar and new tab page)", FontSize = 12 };
-        strengthLabel.SetResourceReference(TextBlock.ForegroundProperty, "SubtleBrush");
+        _sidebarTextureCombo.SelectedItem = cur;
         _textureSlider = new Slider
         {
             Minimum = 5, Maximum = 100, Value = Math.Clamp(_settings.TextureStrength, 5, 100), TickFrequency = 5,
             IsSnapToTickEnabled = true, Margin = new Thickness(0, 2, 0, 12),
         };
 
-        int at = SettingsAppearanceSection.Children.IndexOf(UseLetterFaviconsCheck);
-        at = at < 0 ? SettingsAppearanceSection.Children.Count : at + 1;
-        SettingsAppearanceSection.Children.Insert(at, _textureSlider);
-        SettingsAppearanceSection.Children.Insert(at, strengthLabel);
-        SettingsAppearanceSection.Children.Insert(at, _textureCombo);
-        SettingsAppearanceSection.Children.Insert(at, head);
-
         _textureCombo.SelectionChanged += (_, _) =>
         {
-            if (_textureCombo.SelectedItem is not string s) return;
-            _settings.BackgroundTexture = s;
-            foreach (var w in AllWindows.ToList()) w.ApplyTexture();
-            QueueSave();
+            if (_textureCombo.SelectedItem is string s) SetBackgroundTexture(s);
+        };
+        _sidebarTextureCombo.SelectionChanged += (_, _) =>
+        {
+            if (_sidebarTextureCombo.SelectedItem is string s) SetBackgroundTexture(s);
         };
         _textureSlider.ValueChanged += (_, _) =>
         {
@@ -86,6 +81,36 @@ public partial class MainWindow
             QueueSave();
         };
         ApplyTexture();
+    }
+
+    private FrameworkElement BuildTextureSettingsControl()
+    {
+        var panel = new StackPanel();
+        var label = new TextBlock { Text = "Texture strength (window shell and start page)", FontSize = 12 };
+        label.SetResourceReference(TextBlock.ForegroundProperty, "SubtleBrush");
+        panel.Children.Add(_textureCombo!);
+        panel.Children.Add(label);
+        panel.Children.Add(_textureSlider!);
+        return panel;
+    }
+
+    private void RefreshTextureSettingsControls()
+    {
+        if (_textureCombo == null || _textureSlider == null) return;
+        string texture = TextureNames.Contains(_settings.BackgroundTexture) ? _settings.BackgroundTexture : "None";
+        _textureCombo.SelectedItem = texture;
+        _sidebarTextureCombo!.SelectedItem = texture;
+        _textureSlider.Value = Math.Clamp(_settings.TextureStrength, 5, 100);
+    }
+
+    private void SetBackgroundTexture(string texture)
+    {
+        if (!TextureNames.Contains(texture) || _settings.BackgroundTexture == texture) return;
+        _settings.BackgroundTexture = texture;
+        if (_textureCombo?.SelectedItem as string != texture) _textureCombo!.SelectedItem = texture;
+        if (_sidebarTextureCombo?.SelectedItem as string != texture) _sidebarTextureCombo!.SelectedItem = texture;
+        foreach (var w in AllWindows.ToList()) w.ApplyTexture();
+        QueueSave();
     }
 
     internal void ApplyTexture()
@@ -97,6 +122,11 @@ public partial class MainWindow
         {
             _textureLayer.Background = null;
             _textureLayer.Visibility = Visibility.Collapsed;
+            DiaTextureLayer.Background = null;
+            DiaTextureLayer.Visibility = Visibility.Collapsed;
+            ZenTextureLayer.Background = null;
+            ZenTextureLayer.Visibility = Visibility.Collapsed;
+            UpdateViewportShellBackground();
             return;
         }
         if (!TextureBrushes.TryGetValue(kind, out var brush))
@@ -107,6 +137,21 @@ public partial class MainWindow
         _textureLayer.Background = brush;
         _textureLayer.Opacity = strength;
         _textureLayer.Visibility = Visibility.Visible;
+        DiaTextureLayer.Background = brush;
+        DiaTextureLayer.Opacity = strength;
+        DiaTextureLayer.Visibility = Visibility.Visible;
+        ZenTextureLayer.Background = brush;
+        ZenTextureLayer.Opacity = strength;
+        ZenTextureLayer.Visibility = Visibility.Visible;
+        UpdateViewportShellBackground();
+    }
+
+    private void UpdateViewportShellBackground()
+    {
+        if (_settings.UseGradient)
+            ViewportOuterFrame.SetResourceReference(Border.BackgroundProperty, "ShellBrush");
+        else
+            ViewportOuterFrame.SetResourceReference(Border.BackgroundProperty, "SurfaceBrush");
     }
 
     private static Brush MakeGlossBrush()
@@ -444,7 +489,7 @@ public partial class MainWindow
                     }
                 break;
             }
-            case "Waves":
+            case "Wave":
             {
                 w = 128;
                 px = new byte[w * w * 4];

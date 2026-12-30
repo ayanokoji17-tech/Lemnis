@@ -103,14 +103,12 @@ public partial class MainWindow
             "}catch(e){}})();";
     }
 
-    partial void AddMoreSettingsRowsLater26()
+    private void AddErrorPageSettingsRows()
     {
         AddRow("Browsing", "links", "Links", "\uE71B", "\uE72E",
             "Themed error page", "Show a simple page in the browser theme when a site cannot be reached, and retry when the network is back",
-            SettingCheck(_settings.CustomErrorPage, v => _settings.CustomErrorPage = v),
+            SettingCheck(() => _settings.CustomErrorPage, v => _settings.CustomErrorPage = v),
             extraWords: "error page offline no internet cannot reach site not found dns connection failed retry");
-        AddMoreSettingsRowsLater27();
     }
 
-    partial void AddMoreSettingsRowsLater27();
 }

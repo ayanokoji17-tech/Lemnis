@@ -55,14 +55,12 @@ public partial class MainWindow
         }
     }
 
-    partial void AddMoreSettingsRowsLater18()
+    private void AddGestureSettingsRows()
     {
         AddRow("Keyboard & Mouse", "gestures", "Mouse gestures", "\uE962", "\uE7C9",
             "Mouse gestures", "Hold the right button and drag: left = back, right = forward, down = new tab, up = reload, down then right = close tab, down then left = reopen tab. Applies to pages opened afterwards",
-            SettingCheck(_settings.MouseGestures, v => _settings.MouseGestures = v),
+            SettingCheck(() => _settings.MouseGestures, v => _settings.MouseGestures = v),
             extraWords: "mouse gestures right button drag back forward close tab swipe stroke");
-        AddMoreSettingsRowsLater20();
     }
 
-    partial void AddMoreSettingsRowsLater20();
 }

@@ -44,11 +44,11 @@ public partial class MainWindow
         stack.Children.Insert(Math.Max(0, stack.Children.Count - 1), b);   // above "Close Lemnis"
     }
 
-    partial void AddMoreSettingsRowsLater28()
+    private void AddWindowsHelloSettingsRows()
     {
         AddRow("Privacy", "hello", "Windows Hello", "\uE928", "\uE928",
             "Unlock the browser with Windows Hello", "The lock screen (Browser lock PIN) also offers a Windows Hello button",
-            SettingCheck(_settings.UnlockWithHello, v => _settings.UnlockWithHello = v),
+            SettingCheck(() => _settings.UnlockWithHello, v => _settings.UnlockWithHello = v),
             extraWords: "windows hello fingerprint face lock screen unlock biometric");
     }
 }

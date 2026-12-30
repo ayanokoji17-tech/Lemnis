@@ -111,15 +111,13 @@ public partial class MainWindow
         catch (Exception ex) { ShowToast("Could not start: " + ex.Message); return false; }
     }
 
-    partial void AddMoreSettingsRowsLater10()
+    private void AddProfileSettingsRows()
     {
         var open = MakeDialogButton("Switch / new…");
         open.Click += (_, _) => OpenProfilesPanel();
         AddRow("General", "profiles", "Profiles", "\uE77B", "\uE77B",
             "Profiles", "Current: " + ProfileLabel + ". Each profile has its own logins, history, extensions and settings and opens in its own window",
             open, extraWords: "profile profiles work personal switch account user separate");
-        AddMoreSettingsRowsLater11();
     }
 
-    partial void AddMoreSettingsRowsLater11();
 }

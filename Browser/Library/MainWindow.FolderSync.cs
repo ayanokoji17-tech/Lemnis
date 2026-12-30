@@ -62,7 +62,8 @@ public partial class MainWindow
             var hKeys = new HashSet<string>(_settings.History.Select(HKey));
             hKeys.UnionWith(_settings.HistoryDeleted);
             foreach (var h in remote.History)
-                if (!string.IsNullOrWhiteSpace(h.Url) && h.VisitedAt > _settings.HistoryClearedAt && hKeys.Add(HKey(h)))
+                if (!string.IsNullOrWhiteSpace(h.Url) && !IsHistoryExcluded(h.Url)
+                    && h.VisitedAt > _settings.HistoryClearedAt && hKeys.Add(HKey(h)))
                 { _settings.History.Add(new HistoryEntry { Title = h.Title ?? "", Url = h.Url, VisitedAt = h.VisitedAt }); added++; }
             _settings.History.Sort((a, b) => a.VisitedAt.CompareTo(b.VisitedAt));
             if (_settings.History.Count > 5000) _settings.History.RemoveRange(0, _settings.History.Count - 5000);
@@ -145,18 +146,16 @@ public partial class MainWindow
         catch { /* closing must go on */ }
     }
 
-    partial void AddMoreSettingsRowsLater23()
+    private void AddFolderSyncSettingsRows()
     {
         AddRow("General", "sync", "Sync between PCs", "\uE895", "\uE895",
             "Sync folder", "A folder that OneDrive, Dropbox or Google Drive also keeps in sync. Bookmarks, reading list, sessions and history are merged through a file in it.",
-            SettingText(_settings.SyncFolder, v => _settings.SyncFolder = v, 300),
+            SettingText(() => _settings.SyncFolder, v => _settings.SyncFolder = v, 300),
             extraWords: "sync folder onedrive dropbox google drive backup merge devices computers");
         AddRow("General", "sync", "Sync between PCs", "\uE895", "\uE895",
             "Sync automatically", "Merge at start and when the browser closes. You can always use >sync",
-            SettingCheck(_settings.SyncAuto, v => _settings.SyncAuto = v),
+            SettingCheck(() => _settings.SyncAuto, v => _settings.SyncAuto = v),
             extraWords: "sync automatically start close");
-        AddMoreSettingsRowsLater24();
     }
 
-    partial void AddMoreSettingsRowsLater24();
 }

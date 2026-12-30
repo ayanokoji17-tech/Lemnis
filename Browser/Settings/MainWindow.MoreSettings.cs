@@ -3,46 +3,83 @@ using System.Windows.Controls;
 
 namespace Lemnis;
 
-// Settings rows added from 0.14.44 on, built in C# (no XAML): AddMoreSettingsRows() is called once from
-// BuildSearchSettings after the spell-check row. Add new rows here with SettingCheck / SettingCombo / SettingText.
+// Settings controls and row registration for the browser preferences panel.
 public partial class MainWindow
 {
-    private CheckBox SettingCheck(bool value, Action<bool> set)
+    private CheckBox SettingCheck(Func<bool> get, Action<bool> set)
     {
-        var cb = new CheckBox { IsChecked = value };
+        var cb = new CheckBox { IsChecked = get() };
+        _settingsControlRefreshers.Add(() => cb.IsChecked = get());
         cb.Click += (_, _) => { set(cb.IsChecked == true); QueueSave(); };
         return cb;
     }
 
-    private ComboBox SettingCombo(string[] items, string value, Action<string> set)
+    private ComboBox SettingCombo(string[] items, Func<string> get, Action<string> set)
     {
         var combo = new ComboBox { ItemsSource = items, MinWidth = 170 };
+        string value = get();
         combo.SelectedItem = items.Contains(value) ? value : items[0];
-        combo.SelectionChanged += (_, _) => { if (combo.SelectedItem is string s) { set(s); QueueSave(); } };
+        _settingsControlRefreshers.Add(() =>
+        {
+            string current = get();
+            combo.SelectedItem = items.Contains(current) ? current : items[0];
+        });
+        combo.SelectionChanged += (_, _) =>
+        {
+            if (!_refreshingSettingsControls && combo.SelectedItem is string s) { set(s); QueueSave(); }
+        };
         return combo;
     }
 
-    private TextBox SettingText(string value, Action<string> set, double width = 260)
+    private TextBox SettingText(Func<string> get, Action<string> set, double width = 260)
     {
-        var tb = new TextBox { Text = value, Width = width };
+        var tb = new TextBox { Text = get(), Width = width };
+        _settingsControlRefreshers.Add(() => tb.Text = get());
         tb.LostFocus += (_, _) => { set(tb.Text.Trim()); QueueSave(); };
         return tb;
     }
 
     private void AddMoreSettingsRows()
     {
-        // 0.14.44 Secure DNS
         AddRow("Privacy", "dns", "Secure DNS", "\uE72E", "\uE968",
             "Secure DNS provider", "Looks up site addresses over encrypted HTTPS instead of plain DNS. Restart to apply",
-            SettingCombo(SecureDnsChoices, _settings.SecureDnsProvider, v => _settings.SecureDnsProvider = v),
+            SettingCombo(SecureDnsChoices, () => _settings.SecureDnsProvider, v => _settings.SecureDnsProvider = v),
             extraWords: "secure dns doh dns over https cloudflare google quad9 nextdns privacy");
         AddRow("Privacy", "dns", "Secure DNS", "\uE72E", "\uE968",
             "Custom secure DNS address", "Used when the provider is Custom, e.g. https://dns.nextdns.io/abc123",
-            SettingText(_settings.SecureDnsCustomUrl, v => _settings.SecureDnsCustomUrl = v),
+            SettingText(() => _settings.SecureDnsCustomUrl, v => _settings.SecureDnsCustomUrl = v),
             advanced: true, extraWords: "custom doh dns template url");
-        AddMoreSettingsRowsLater();
+        AddRemainingSettingsRows();
     }
 
-    // Rows of later versions go into this method (kept separate so each version's diff stays small).
-    partial void AddMoreSettingsRowsLater();   // implemented in MainWindow.PinLock.cs (which chains to ...Later2, etc.)
+    private void AddRemainingSettingsRows()
+    {
+        AddPinLockSettingsRows();
+        AddSpeedSettingsRows();
+        AddPopupBlockerSettingsRows();
+        AddPrivacySignalSettingsRows();
+        AddAutoplaySettingsRows();
+        AddShortcutSettingsRows();
+        AddFontSettingsRows();
+        AddLanguageSettingsRows();
+        AddProxySettingsRows();
+        AddProfileSettingsRows();
+        AddExitClearSettingsRows();
+        AddSearchEngineSettingsRows();
+        AddAutofillSettingsRows();
+        AddCaretSettingsRows();
+        AddSpellLanguageSettingsRows();
+        AddPhishingSettingsRows();
+        AddForceDarkSettingsRows();
+        AddGestureSettingsRows();
+        AddEnergySaverSettingsRows();
+        AddHomeSettingsRows();
+        AddVoiceSettingsRows();
+        AddFolderSyncSettingsRows();
+        AddSiteBlockerSettingsRows();
+        AddSmoothScrollSettingsRows();
+        AddErrorPageSettingsRows();
+        AddAdditionalFeatureSettingsRows();
+        AddWindowsHelloSettingsRows();
+    }
 }

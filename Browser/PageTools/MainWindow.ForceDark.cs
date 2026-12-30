@@ -6,14 +6,12 @@ namespace Lemnis;
 // if pages look wrong, turn it off. Sites that already have a dark theme follow Light and dark in Settings > Appearance.
 public partial class MainWindow
 {
-    partial void AddMoreSettingsRowsLater17()
+    private void AddForceDarkSettingsRows()
     {
         AddRow("Appearance", "forcedark", "Dark pages", "\uE790", "\uE708",
             "Dark mode for all pages", "Draws websites that have no dark theme in dark colours. Restart to apply. Some pages may look odd; turn off if so",
-            SettingCheck(_settings.ForceDarkPages, v => _settings.ForceDarkPages = v),
+            SettingCheck(() => _settings.ForceDarkPages, v => _settings.ForceDarkPages = v),
             extraWords: "force dark mode night web contents darken pages theme");
-        AddMoreSettingsRowsLater18();
     }
 
-    partial void AddMoreSettingsRowsLater18();
 }

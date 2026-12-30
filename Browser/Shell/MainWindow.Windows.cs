@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media.Imaging;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
 
@@ -167,22 +168,22 @@ public partial class MainWindow
             _strip.Children.Add(_plus);
             var stripScroll = new ScrollViewer { HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = _strip };
 
-            // start page: the same look as the main window's new tab (theme gradient, wallpaper, infinity sign + name, search card)
-            var (pageBrush, markBrush) = main.NewTabLook();
+            // start page: the same background and logo as the main window's new tab
+            var (pageBrush, markBrush) = main.NewTabLook(card);
             _start.Background = pageBrush;
             var wallpaper = new Border { IsHitTestVisible = false };
             wallpaper.SetResourceReference(Border.BackgroundProperty, "NewTabWallpaperBrush");
             _start.Children.Add(wallpaper);
             var edge = main.TryFindResource("BorderSubtleBrush") as System.Windows.Media.Brush ?? System.Windows.Media.Brushes.Transparent;
-            var markPath = new System.Windows.Shapes.Path
+            var mark = new Image
             {
-                Data = System.Windows.Media.Geometry.Parse("M32,30 C22,13 3,10 3,29 C3,48 22,48 32,30 C42,12 61,10 61,29 C61,48 42,48 32,30 Z M20,1 L20,39 C20,46 25,50 33,50 L46,50"),
-                Width = 46, Height = 40, Stretch = System.Windows.Media.Stretch.Uniform, StrokeThickness = 3.5,
-                StrokeLineJoin = System.Windows.Media.PenLineJoin.Round, Stroke = markBrush,
-                VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0),
+                Source = markBrush,
+                Width = 78,
+                Height = 48,
+                Stretch = System.Windows.Media.Stretch.Uniform,
             };
             var logoRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-            logoRow.Children.Add(markPath);
+            logoRow.Children.Add(mark);
             logoRow.Children.Add(new TextBlock { Text = "Lemnis", FontFamily = new System.Windows.Media.FontFamily("Georgia"), FontSize = 28,
                 Foreground = fg, Opacity = 0.92, VerticalAlignment = VerticalAlignment.Center });
             var logoCard = new Border
@@ -347,7 +348,7 @@ public partial class MainWindow
                 };
                 core.NavigationCompleted += (_, e) =>
                 {
-                    if (e.IsSuccess) _main.RecordHistoryCore(core.DocumentTitle, core.Source);   // shared history; extra windows are never private
+                    _main.RecordHistoryCore(core.DocumentTitle, core.Source);   // shared history; extra windows are never private
                 };
                 core.NewWindowRequested += (_, e) =>
                 {

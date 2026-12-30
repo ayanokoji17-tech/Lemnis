@@ -90,22 +90,20 @@ public partial class MainWindow
             : "Focus mode off");
     }
 
-    partial void AddMoreSettingsRowsLater24()
+    private void AddSiteBlockerSettingsRows()
     {
         AddRow("General", "focus", "Focus", "\uE7C9", "\uE7C9",
             "Focus mode", "Blocks the sites listed below (and their sub-domains) in this browser. Also >focus",
-            SettingCheck(_settings.FocusMode, v => _settings.FocusMode = v),
+            SettingCheck(() => _settings.FocusMode, v => _settings.FocusMode = v),
             extraWords: "focus mode block websites distraction self control");
         AddRow("General", "focus", "Focus", "\uE7C9", "\uE7C9",
             "Blocked sites", "Host names separated by commas, e.g. youtube.com, reddit.com",
-            SettingText(_settings.BlockedSites, v => _settings.BlockedSites = v, 300),
+            SettingText(() => _settings.BlockedSites, v => _settings.BlockedSites = v, 300),
             extraWords: "blocked sites list block websites");
         AddRow("General", "focus", "Focus", "\uE7C9", "\uE7C9",
             "Blocked hours", "Only block between these times, e.g. 09:00-17:00 (can cross midnight). Empty = all day",
-            SettingText(_settings.BlockedHours, v => _settings.BlockedHours = v, 160),
+            SettingText(() => _settings.BlockedHours, v => _settings.BlockedHours = v, 160),
             extraWords: "blocked hours schedule time work");
-        AddMoreSettingsRowsLater25();
     }
 
-    partial void AddMoreSettingsRowsLater25();
 }

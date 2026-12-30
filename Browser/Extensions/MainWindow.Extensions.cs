@@ -40,10 +40,10 @@ public partial class MainWindow
         // Speed: a page in front must never be treated as hidden or put in Windows efficiency mode (see MainWindow.Speed.cs).
         var disabled = new List<string> { "CalculateNativeWinOcclusion", "UseEcoQoSForBackgroundProcess" };
         args.Add("--disable-renderer-backgrounding");
+        args.Add("--enable-gpu-rasterization");
         if (_settings.SpeedFirst)
         {
-            // 0.14.48 UNVERIFIED engine flags: GPU raster + ignore the GPU blocklist (software rendering is a common cause of low scores).
-            args.Add("--enable-gpu-rasterization");
+            // 0.14.48 UNVERIFIED: override the GPU blocklist only in the explicit speed-over-memory mode.
             args.Add("--ignore-gpu-blocklist");
         }
         else if (_settings.LowMemoryMode)
@@ -77,11 +77,14 @@ public partial class MainWindow
 
     private async Task<CoreWebView2Environment> CreateEnvironmentAsync(string folder)
     {
-        if (RunFlags.Bench) return await CoreWebView2Environment.CreateAsync(null, folder, null);   // plain engine, see RunFlags
+        if (RunFlags.Bench)
+            return await CoreWebView2Environment.CreateAsync(null, folder,
+                new CoreWebView2EnvironmentOptions { IsCustomCrashReportingEnabled = true });   // plain engine, see RunFlags
         var opts = new CoreWebView2EnvironmentOptions(customSchemeRegistrations: LemnisSchemes())
         {
             AdditionalBrowserArguments = BuildBrowserArguments(),
             AreBrowserExtensionsEnabled = _settings.ExtensionsEnabled,
+            IsCustomCrashReportingEnabled = true,
         };
         var wantLangs = PreferredLanguages();
         if (wantLangs.Count > 0) opts.Language = wantLangs[0];
@@ -94,9 +97,17 @@ public partial class MainWindow
         {
             // Old runtime or a rejected switch: start the plain engine so the browser still works.
             _engineFallback = true;
-            try { return await CoreWebView2Environment.CreateAsync(null, folder, new CoreWebView2EnvironmentOptions(customSchemeRegistrations: LemnisSchemes())); }
+            try
+            {
+                return await CoreWebView2Environment.CreateAsync(null, folder,
+                    new CoreWebView2EnvironmentOptions(customSchemeRegistrations: LemnisSchemes())
+                    {
+                        IsCustomCrashReportingEnabled = true,
+                    });
+            }
             catch (Exception) { }
-            return await CoreWebView2Environment.CreateAsync(null, folder, null);
+            return await CoreWebView2Environment.CreateAsync(null, folder,
+                new CoreWebView2EnvironmentOptions { IsCustomCrashReportingEnabled = true });
         }
     }
 

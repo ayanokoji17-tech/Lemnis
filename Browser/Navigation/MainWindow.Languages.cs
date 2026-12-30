@@ -16,14 +16,12 @@ public partial class MainWindow
         (_settings.WebsiteLanguages ?? "").Split(',', ';', ' ')
             .Select(x => x.Trim()).Where(x => LangTag.IsMatch(x)).Distinct(StringComparer.OrdinalIgnoreCase).Take(6).ToList();
 
-    partial void AddMoreSettingsRowsLater8()
+    private void AddLanguageSettingsRows()
     {
         AddRow("Browsing", "languages", "Languages", "\uE774", "\uE774",
             "Website languages", "Languages websites should use, best first, e.g. en-US, hi, fr. Empty = your Windows language. Restart to apply",
-            SettingText(_settings.WebsiteLanguages, v => _settings.WebsiteLanguages = v, 200),
+            SettingText(() => _settings.WebsiteLanguages, v => _settings.WebsiteLanguages = v, 200),
             extraWords: "language languages accept-language locale website preferred english hindi translate");
-        AddMoreSettingsRowsLater9();
     }
 
-    partial void AddMoreSettingsRowsLater9();
 }

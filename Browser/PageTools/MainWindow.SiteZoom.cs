@@ -2,7 +2,7 @@ using Microsoft.Web.WebView2.Core;
 
 namespace Lemnis;
 
-// Remember zoom per site (0.14.63). Ctrl+Plus/Minus/0 already saved a zoom per host (PageZoomByHost, MainWindow.Features.cs)
+// Remember zoom per site (0.14.63). Ctrl+Plus/Minus/0 already saved a zoom per host (PageZoomByHost, MainWindow.History.cs)
 // and ApplySavedZoom ran when a tab was activated. Missing until now: (1) Ctrl+mouse-wheel / pinch zoom inside the page was
 // not saved, (2) navigating to another site in the same tab kept the old site's zoom. Now every zoom change the page or the
 // engine makes is stored for the current host (100% removes the entry), and each finished navigation applies the new host's saved zoom.

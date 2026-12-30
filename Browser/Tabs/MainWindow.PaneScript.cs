@@ -37,11 +37,16 @@ public partial class MainWindow
     }
     var de = document.scrollingElement || document.documentElement;
     if (de) {
+      var rootX = getComputedStyle(de).overflowX;
+      var bodyX = document.body ? getComputedStyle(document.body).overflowX : '';
+      var rootY = getComputedStyle(de).overflowY;
+      var bodyY = document.body ? getComputedStyle(document.body).overflowY : '';
       if (dx && de.scrollWidth > de.clientWidth + 1) {
-        if (dx < 0 && de.scrollLeft > 0) return true;
-        if (dx > 0 && de.scrollLeft + de.clientWidth < de.scrollWidth - 1) return true;
+        if ((rootX === 'auto' || rootX === 'scroll' || bodyX === 'auto' || bodyX === 'scroll') &&
+            ((dx < 0 && de.scrollLeft > 0) || (dx > 0 && de.scrollLeft + de.clientWidth < de.scrollWidth - 1))) return true;
       }
-      if (dy && de.scrollHeight > de.clientHeight + 1) {
+      if (dy && de.scrollHeight > de.clientHeight + 1 &&
+          (rootY === 'auto' || rootY === 'scroll' || bodyY === 'auto' || bodyY === 'scroll')) {
         if (dy < 0 && de.scrollTop > 0) return true;
         if (dy > 0 && de.scrollTop + de.clientHeight < de.scrollHeight - 1) return true;
       }
@@ -68,8 +73,6 @@ public partial class MainWindow
     private void HandleNavSwipe(int pane, int dir)
     {
         if (!_settings.SwipeNavigation) return;
-        var core = pane == 1 ? _active?.View?.CoreWebView2 : _paneViews[pane]?.CoreWebView2;
-        if (core != null && IsSiteWithOwnSwipeNav(core.Source)) return;
         StepHistory(pane, dir);
     }
 

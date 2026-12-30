@@ -254,15 +254,13 @@ public partial class MainWindow
         catch { ShowToast("Could not fill this page"); }
     }
 
-    partial void AddMoreSettingsRowsLater13()
+    private void AddAutofillSettingsRows()
     {
         var open = MakeDialogButton("Manage…");
         open.Click += (_, _) => OpenAutofillDialog();
         AddRow("Browsing", "autofill", "Autofill", "\uE8C8", "\uE8C8",
             "Addresses", "Save addresses (encrypted) and fill them into pages",
             open, extraWords: "autofill address fill form shipping");
-        AddMoreSettingsRowsLater14();
     }
 
-    partial void AddMoreSettingsRowsLater14();
 }

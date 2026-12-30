@@ -6,14 +6,12 @@ namespace Lemnis;
 // WebView2 runtime honours the switch.
 public partial class MainWindow
 {
-    partial void AddMoreSettingsRowsLater25()
+    private void AddSmoothScrollSettingsRows()
     {
         AddRow("Keyboard & Mouse", "mouse", "Scrolling", "\uE962", "\uE962",
             "Smooth scrolling", "Pages glide while scrolling. Turn off for instant jumps. Restart to apply",
-            SettingCheck(_settings.SmoothScrolling, v => _settings.SmoothScrolling = v),
+            SettingCheck(() => _settings.SmoothScrolling, v => _settings.SmoothScrolling = v),
             extraWords: "smooth scrolling scroll glide animation wheel instant");
-        AddMoreSettingsRowsLater26();
     }
 
-    partial void AddMoreSettingsRowsLater26();
 }

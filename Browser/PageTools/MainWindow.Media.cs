@@ -6,7 +6,7 @@ using System.Windows.Threading;
 
 namespace Lemnis;
 
-// Sidebar media controller extras (the card itself lives in MainWindow.xaml + MainWindow.Features.cs):
+// Sidebar media controller extras (the card itself lives in MainWindow.xaml + MainWindow.MediaController.cs):
 //  - it is shown only while the playing tab is NOT the one on screen (UpdateMediaControllerUi),
 //  - a tiny 5-bar audio visualizer sits in its title row.
 //

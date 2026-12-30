@@ -85,14 +85,12 @@ public partial class MainWindow
         _micButton.Visibility = Visibility.Visible;
     }
 
-    partial void AddMoreSettingsRowsLater22()
+    private void AddVoiceSettingsRows()
     {
         AddRow("General", "voice", "Voice search", "\uE720", "\uE720",
             "Show microphone button", "Adds a microphone button for voice search (also Alt+V and >voice). Uses Windows speech recognition, nothing is recorded",
-            SettingCheck(_settings.ShowVoiceButton, v => { _settings.ShowVoiceButton = v; UpdateMicButton(); }),
+            SettingCheck(() => _settings.ShowVoiceButton, v => { _settings.ShowVoiceButton = v; UpdateMicButton(); }),
             extraWords: "voice search microphone speak listen dictation speech");
-        AddMoreSettingsRowsLater23();
     }
 
-    partial void AddMoreSettingsRowsLater23();
 }

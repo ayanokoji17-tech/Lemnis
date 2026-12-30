@@ -37,14 +37,12 @@ public partial class MainWindow
         catch { /* older runtime */ }
     }
 
-    partial void AddMoreSettingsRowsLater4()
+    private void AddPrivacySignalSettingsRows()
     {
         AddRow("Privacy", "gpc", "Privacy signals", "\uE72E", "\uE72E",
             "Send privacy signals", "Tells sites not to sell or track you (Global Privacy Control and Do Not Track). Sites may ignore it. Fully applies to tabs opened after switching it on",
-            SettingCheck(_settings.SendPrivacySignals, v => _settings.SendPrivacySignals = v),
+            SettingCheck(() => _settings.SendPrivacySignals, v => _settings.SendPrivacySignals = v),
             extraWords: "gpc global privacy control do not track dnt sec-gpc tracking signal");
-        AddMoreSettingsRowsLater5();
     }
 
-    partial void AddMoreSettingsRowsLater5();
 }

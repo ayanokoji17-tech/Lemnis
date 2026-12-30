@@ -28,22 +28,20 @@ public partial class MainWindow
         return list;
     }
 
-    partial void AddMoreSettingsRowsLater9()
+    private void AddProxySettingsRows()
     {
         AddRow("Privacy", "proxy", "Proxy", "\uE774", "\uE774",
             "Proxy", "Use Windows settings, no proxy, or your own proxy server. Restart to apply",
-            SettingCombo(ProxyChoices, _settings.ProxyMode, v => _settings.ProxyMode = v),
+            SettingCombo(ProxyChoices, () => _settings.ProxyMode, v => _settings.ProxyMode = v),
             extraWords: "proxy server socks http vpn network connection tor");
         AddRow("Privacy", "proxy", "Proxy", "\uE774", "\uE774",
             "Proxy address", "Used when Proxy is Manual, e.g. 127.0.0.1:8080 or socks5://127.0.0.1:1080",
-            SettingText(_settings.ProxyAddress, v => _settings.ProxyAddress = v),
+            SettingText(() => _settings.ProxyAddress, v => _settings.ProxyAddress = v),
             extraWords: "proxy address host port socks5");
         AddRow("Privacy", "proxy", "Proxy", "\uE774", "\uE774",
             "Proxy bypass list", "Sites that skip the proxy, separated by semicolons, e.g. localhost;*.example.com",
-            SettingText(_settings.ProxyBypass, v => _settings.ProxyBypass = v),
+            SettingText(() => _settings.ProxyBypass, v => _settings.ProxyBypass = v),
             advanced: true, extraWords: "proxy bypass exceptions no proxy for");
-        AddMoreSettingsRowsLater10();
     }
 
-    partial void AddMoreSettingsRowsLater10();
 }

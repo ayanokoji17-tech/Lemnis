@@ -44,19 +44,18 @@ public partial class MainWindow
         try { _ = core.AddScriptToExecuteOnDocumentCreatedAsync(script); } catch { }
     }
 
-    partial void AddMoreSettingsRowsLater7()
+    private void AddFontSettingsRows()
     {
         AddRow("Appearance", "pagefonts", "Page fonts", "\uE8D2", "\uE8D2",
             "Page font", "Replace the font on web pages (type a font name such as Segoe UI or Georgia). Empty keeps each site's own. Applies to pages opened afterwards",
-            SettingText(_settings.PageFont, v => _settings.PageFont = v, 200),
+            SettingText(() => _settings.PageFont, v => _settings.PageFont = v, 200),
             extraWords: "font typeface default font family text web pages");
         string cur = _settings.MinFontSize <= 0 ? "Off" : _settings.MinFontSize + " px";
         AddRow("Appearance", "pagefonts", "Page fonts", "\uE8D2", "\uE8D2",
             "Minimum font size", "Make tiny text on web pages at least this big. Applies to pages opened afterwards",
-            SettingCombo(MinFontChoices, cur, v => _settings.MinFontSize = v == "Off" ? 0 : int.Parse(v.Split(' ')[0])),
+            SettingCombo(MinFontChoices, () => _settings.MinFontSize == 0 ? "Off" : _settings.MinFontSize + " px",
+                v => _settings.MinFontSize = v == "Off" ? 0 : int.Parse(v.Split(' ')[0])),
             extraWords: "minimum font size small text tiny readable accessibility zoom");
-        AddMoreSettingsRowsLater8();
     }
 
-    partial void AddMoreSettingsRowsLater8();
 }

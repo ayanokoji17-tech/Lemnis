@@ -383,6 +383,7 @@ public partial class MainWindow
             folderPanel, wide: true, extraWords: "download folder location save path");
 
         var ask = new CheckBox { IsChecked = _settings.AskWhereToSave };
+        _settingsControlRefreshers.Add(() => ask.IsChecked = _settings.AskWhereToSave);
         ask.Checked += (_, _) => { _settings.AskWhereToSave = true; QueueSave(); };
         ask.Unchecked += (_, _) => { _settings.AskWhereToSave = false; QueueSave(); };
         AddRow("General", "downloads", "Downloads", "\uE896", "\uE896",

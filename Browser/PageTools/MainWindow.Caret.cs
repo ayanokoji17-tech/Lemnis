@@ -80,18 +80,16 @@ public partial class MainWindow
         more.Items.Add(contrast);
     }
 
-    partial void AddMoreSettingsRowsLater14()
+    private void AddCaretSettingsRows()
     {
         AddRow("Appearance", "caret", "Caret browsing", "\uE8D2", "\uE8D2",
             "Caret browsing (F7)", "Move a text cursor through pages with the keyboard. Restart to apply",
-            SettingCheck(_settings.CaretBrowsing, v => _settings.CaretBrowsing = v),
+            SettingCheck(() => _settings.CaretBrowsing, v => _settings.CaretBrowsing = v),
             extraWords: "caret browsing f7 text cursor keyboard accessibility select");
         AddRow("Appearance", "contrast", "High contrast", "\uE7F4", "\uE7F4",
             "High contrast pages", "Ask sites to use a strong high-contrast colour scheme. Takes effect at once",
-            SettingCheck(_settings.HighContrastPages, v => { _settings.HighContrastPages = v; ApplyContrastToAllTabs(); }),
+            SettingCheck(() => _settings.HighContrastPages, v => { _settings.HighContrastPages = v; ApplyContrastToAllTabs(); }),
             extraWords: "high contrast forced colors accessibility dark light readable");
-        AddMoreSettingsRowsLater15();
     }
 
-    partial void AddMoreSettingsRowsLater15();
 }

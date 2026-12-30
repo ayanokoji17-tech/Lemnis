@@ -31,18 +31,16 @@ public partial class MainWindow
         return true;
     }
 
-    partial void AddMoreSettingsRowsLater3()
+    private void AddPopupBlockerSettingsRows()
     {
         AddRow("Browsing", "popups", "Pop-ups", "\uE71B", "\uE71B",
             "Block pop-ups", "Stops pages from opening windows or tabs on their own (without a click). Allow a site from the toast",
-            SettingCheck(_settings.BlockPopups, v => _settings.BlockPopups = v),
+            SettingCheck(() => _settings.BlockPopups, v => _settings.BlockPopups = v),
             extraWords: "popup pop-up blocker window open ads redirect");
         AddRow("Privacy", "cookies3", "Cookies", "\uE72E", "\uE72E",
             "Block third-party cookies", "Stops ads and trackers on other sites from setting cookies while you browse a site. Some sign-in and embedded pages may break. Restart to apply",
-            SettingCheck(_settings.BlockThirdPartyCookies, v => _settings.BlockThirdPartyCookies = v),
+            SettingCheck(() => _settings.BlockThirdPartyCookies, v => _settings.BlockThirdPartyCookies = v),
             extraWords: "third party cookies tracking block cross-site privacy cookie");
-        AddMoreSettingsRowsLater4();
     }
 
-    partial void AddMoreSettingsRowsLater4();
 }

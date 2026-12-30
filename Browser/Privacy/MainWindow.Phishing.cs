@@ -22,14 +22,12 @@ public partial class MainWindow
             if (t.View.CoreWebView2 is { } c) ApplyPhishingProtection(c);
     }
 
-    partial void AddMoreSettingsRowsLater16()
+    private void AddPhishingSettingsRows()
     {
         AddRow("Privacy", "phishing", "Phishing protection", "\uE72E", "\uE83D",
             "Phishing and malware protection", "Warns before opening dangerous sites and downloads using Microsoft Defender SmartScreen. Turning it off stops sending addresses to Microsoft's reputation service. Takes effect at once",
-            SettingCheck(_settings.PhishingProtection, v => { _settings.PhishingProtection = v; ApplyPhishingProtectionToAllTabs(); }),
+            SettingCheck(() => _settings.PhishingProtection, v => { _settings.PhishingProtection = v; ApplyPhishingProtectionToAllTabs(); }),
             extraWords: "phishing malware safe browsing smartscreen defender reputation warning dangerous sites");
-        AddMoreSettingsRowsLater17();
     }
 
-    partial void AddMoreSettingsRowsLater17();
 }

@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Shell;
 
@@ -12,6 +13,11 @@ namespace Lemnis;
 // Turn off with "SearchStyle": false in settings.json (restart).
 public partial class MainWindow
 {
+    private static readonly BitmapSource BrandMarkSource = LoadBrandMarkSource();
+    private static readonly BrandMarkData BrandMarkPixels = LoadBrandMarkPixels();
+
+    private sealed record BrandMarkData(int Width, int Height, byte[] Alpha, float[] Shade);
+
     private Border? _hairline;
     private Button? _slidersButton;
     private Button? _topSettingsButton;   // small gear next to the three window dots (top bar only)
@@ -65,6 +71,8 @@ public partial class MainWindow
         // the wallpaper layers inside the start pages must be square too, or the image corners are clipped round
         ZenWallpaperLayer.CornerRadius = new CornerRadius(0);
         DiaWallpaperLayer.CornerRadius = new CornerRadius(0);
+        ZenTextureLayer.CornerRadius = new CornerRadius(0);
+        DiaTextureLayer.CornerRadius = new CornerRadius(0);
         ApplyNewTabGradient();
         DiaGlowBorder.Effect = null;
         DiaGlowBorder.CornerRadius = new CornerRadius(12);
@@ -104,7 +112,7 @@ public partial class MainWindow
     // New tab screen lets the Window's single continuous ShellBrush flow seamlessly through the top bar, sidebar, and page.
     private void ApplyNewTabGradient()
     {
-        var (start, end, angle, dark) = BrowserGradientColors();
+        var (start, end, angle, _) = BrowserGradientColors();
         if (_settings.UseGradient)
         {
             DiaOverlay.Background = Brushes.Transparent;
@@ -119,23 +127,215 @@ public partial class MainWindow
             DiaOverlay.Background = page;
             ZenOverlay.Background = page;
         }
-        // same hues, pushed lighter (or darker) so the L + infinity mark stays readable and changes with the bg gradient
-        var ink = dark ? Colors.White : Colors.Black;
-        var markBrush = new LinearGradientBrush(BlendColor(start, ink, 0.55), BlendColor(end, ink, 0.35), 0);
-        InfinityMark.Stroke = markBrush;
-        LemnisLMark.Stroke = markBrush;
+        var markColors = BrandMarkGradientColors();
+        Color markSurface = (Application.Current.TryFindResource("CardBrush") as SolidColorBrush)?.Color ?? Colors.White;
+        var mark = CreateGradientBrandMark(EnsureGradientContrast(markColors, markSurface));
+        NewTabLogoMark.Source = mark;
+        BrandMarkSmall.Source = mark;
+        SetupBrandMark.Source = mark;
+        UpdateWindowBrandIcon(markColors);
     }
 
-    /// <summary>The new tab screen's page brush and infinity-sign ink, so extra windows (Ctrl+N) look exactly like a new tab.</summary>
-    internal (Brush Page, Brush Ink) NewTabLook()
+    private static BitmapSource LoadBrandMarkSource()
     {
-        var (start, end, angle, dark) = BrowserGradientColors();
+        var bitmap = new BitmapImage();
+        bitmap.BeginInit();
+        bitmap.UriSource = new Uri("pack://application:,,,/browser_logo_mark.png", UriKind.Absolute);
+        bitmap.CacheOption = BitmapCacheOption.OnLoad;
+        bitmap.EndInit();
+        bitmap.Freeze();
+        return bitmap;
+    }
+
+    private static BrandMarkData LoadBrandMarkPixels()
+    {
+        var source = new FormatConvertedBitmap(BrandMarkSource, PixelFormats.Bgra32, null, 0);
+        int width = source.PixelWidth;
+        int height = source.PixelHeight;
+        int stride = width * 4;
+        var pixels = new byte[stride * height];
+        var luminance = new double[width * height];
+        var alpha = new byte[width * height];
+        var shade = new float[width * height];
+        source.CopyPixels(pixels, stride, 0);
+
+        const double paperLuma = 243;
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                int pixel = y * width + x;
+                int index = pixel * 4;
+                luminance[pixel] = 0.114 * pixels[index] + 0.587 * pixels[index + 1] + 0.299 * pixels[index + 2];
+                alpha[pixel] = pixels[index + 3];
+            }
+        }
+
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                int pixel = y * width + x;
+                if (alpha[pixel] == 0) continue;
+
+                double neighborhood = 0;
+                double totalWeight = 0;
+                for (int dy = -1; dy <= 1; dy++)
+                {
+                    int sampleY = y + dy;
+                    if (sampleY < 0 || sampleY >= height) continue;
+                    for (int dx = -1; dx <= 1; dx++)
+                    {
+                        int sampleX = x + dx;
+                        if (sampleX < 0 || sampleX >= width || alpha[sampleY * width + sampleX] == 0) continue;
+                        double weight = dx == 0 && dy == 0 ? 4 : dx == 0 || dy == 0 ? 2 : 1;
+                        neighborhood += luminance[sampleY * width + sampleX] * weight;
+                        totalWeight += weight;
+                    }
+                }
+
+                double detail = luminance[pixel] + 1.4 * (luminance[pixel] - neighborhood / totalWeight);
+                shade[pixel] = (float)(0.82 + 0.18 * Math.Clamp(detail / paperLuma, 0, 1));
+            }
+        }
+
+        return new BrandMarkData(width, height, alpha, shade);
+    }
+
+    private Color[] BrandMarkGradientColors()
+    {
+        var colors = ThemeStopColors();
+        if (colors.Count < 2)
+        {
+            var (start, end, _, _) = BrowserGradientColors();
+            colors = new List<Color> { start, end };
+        }
+        return colors.ToArray();
+    }
+
+    private static BitmapSource CreateGradientBrandMark(IReadOnlyList<Color> colors)
+    {
+        var data = BrandMarkPixels;
+        int width = data.Width;
+        int height = data.Height;
+        int stride = width * 4;
+        var tinted = new byte[stride * height];
+        var gradient = new Color[width];
+        for (int x = 0; x < width; x++)
+        {
+            gradient[x] = InterpolateGradient(colors, x / (double)Math.Max(1, width - 1));
+        }
+
+        for (int pixel = 0; pixel < data.Alpha.Length; pixel++)
+        {
+            byte alpha = data.Alpha[pixel];
+            if (alpha == 0) continue;
+            int index = pixel * 4;
+            Color color = gradient[pixel % width];
+            float shade = data.Shade[pixel];
+            tinted[index] = (byte)(color.B * shade);
+            tinted[index + 1] = (byte)(color.G * shade);
+            tinted[index + 2] = (byte)(color.R * shade);
+            tinted[index + 3] = alpha;
+        }
+
+        var result = BitmapSource.Create(width, height, 96, 96, PixelFormats.Bgra32, null, tinted, stride);
+        result.Freeze();
+        return result;
+    }
+
+    private static Color[] EnsureGradientContrast(IReadOnlyList<Color> colors, Color surface)
+    {
+        const double minimumContrast = 4.5;
+        Color target = ContrastRatio(Colors.White, surface) > ContrastRatio(Colors.Black, surface)
+            ? Colors.White
+            : Colors.Black;
+        var adjusted = new Color[colors.Count];
+        for (int i = 0; i < colors.Count; i++)
+        {
+            Color foreground = colors[i];
+            if (ContrastRatio(foreground, surface) >= minimumContrast)
+            {
+                adjusted[i] = foreground;
+                continue;
+            }
+
+            double low = 0;
+            double high = 1;
+            for (int attempt = 0; attempt < 10; attempt++)
+            {
+                double amount = (low + high) * 0.5;
+                if (ContrastRatio(BlendColor(foreground, target, amount), surface) >= minimumContrast)
+                    high = amount;
+                else
+                    low = amount;
+            }
+            adjusted[i] = BlendColor(foreground, target, high);
+        }
+        return adjusted;
+    }
+
+    private static double ContrastRatio(Color first, Color second)
+    {
+        double firstLuma = RelativeLuminance(first);
+        double secondLuma = RelativeLuminance(second);
+        return (Math.Max(firstLuma, secondLuma) + 0.05) / (Math.Min(firstLuma, secondLuma) + 0.05);
+    }
+
+    private static double RelativeLuminance(Color color)
+    {
+        static double Linear(byte channel)
+        {
+            double value = channel / 255.0;
+            return value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
+        }
+
+        return 0.2126 * Linear(color.R) + 0.7152 * Linear(color.G) + 0.0722 * Linear(color.B);
+    }
+
+    private static Color InterpolateGradient(IReadOnlyList<Color> colors, double position)
+    {
+        double location = position * (colors.Count - 1);
+        int first = Math.Min((int)location, colors.Count - 2);
+        double mix = location - first;
+        Color start = colors[first];
+        Color end = colors[first + 1];
+        return Color.FromRgb(
+            (byte)(start.R + (end.R - start.R) * mix),
+            (byte)(start.G + (end.G - start.G) * mix),
+            (byte)(start.B + (end.B - start.B) * mix));
+    }
+
+    private void UpdateWindowBrandIcon(IReadOnlyList<Color> colors)
+    {
+        const int size = 256;
+        Color iconSurface = Color.FromRgb(0x16, 0x19, 0x2C);
+        BitmapSource mark = CreateGradientBrandMark(EnsureGradientContrast(colors, iconSurface));
+        var visual = new DrawingVisual();
+        using (var dc = visual.RenderOpen())
+        {
+            var background = new LinearGradientBrush(Color.FromRgb(0x0D, 0x17, 0x2A), Color.FromRgb(0x20, 0x1A, 0x3B), 135);
+            var outline = new Pen(new SolidColorBrush(Color.FromArgb(0x50, 0xA8, 0xB6, 0xD4)), 2);
+            dc.DrawRoundedRectangle(background, outline, new Rect(4, 4, size - 8, size - 8), 52, 52);
+            dc.DrawImage(mark, new Rect(18, 64, 220, 129));
+        }
+
+        var icon = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
+        icon.Render(visual);
+        icon.Freeze();
+        Icon = icon;
+    }
+
+    /// <summary>The new-tab background and gradient logo used by extra windows (Ctrl+N).</summary>
+    internal (Brush Page, BitmapSource Mark) NewTabLook(Brush markSurface)
+    {
+        var (start, end, angle, _) = BrowserGradientColors();
         var dotColors = ThemeStopColors();
         Brush page = _settings.UseGradient && dotColors.Count >= 3
             ? MultiStopBrush(dotColors, angle, 0xFF)
             : new LinearGradientBrush(start, end, angle);
-        var ink = dark ? Colors.White : Colors.Black;
-        Brush mark = new LinearGradientBrush(BlendColor(start, ink, 0.55), BlendColor(end, ink, 0.35), 0);
+        Color surface = markSurface is SolidColorBrush solid ? solid.Color : Colors.White;
+        BitmapSource mark = CreateGradientBrandMark(EnsureGradientContrast(BrandMarkGradientColors(), surface));
         return (page, mark);
     }
 

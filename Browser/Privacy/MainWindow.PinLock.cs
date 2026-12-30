@@ -189,18 +189,17 @@ public partial class MainWindow
         win.ShowDialog();
     }
 
-    partial void AddMoreSettingsRowsLater()
+    private void AddPinLockSettingsRows()
     {
         AddRow("Privacy", "lock", "Browser lock", "\uE72E", "\uE72E",
             "Browser PIN", "Ask for a PIN when Lemnis starts (and after being idle, below)",
             PinSettingControl(), extraWords: "pin lock password protect startup lock screen");
-        string cur = _settings.LockAfterIdleMinutes <= 0 ? "Never" : _settings.LockAfterIdleMinutes + " minutes";
         AddRow("Privacy", "lock", "Browser lock", "\uE72E", "\uE916",
             "Lock when the PC is idle", "Needs a PIN. Counts time without keyboard or mouse input",
-            SettingCombo(IdleLockChoices, cur, v => _settings.LockAfterIdleMinutes = v == "Never" ? 0 : int.Parse(v.Split(' ')[0])),
+            SettingCombo(IdleLockChoices,
+                () => _settings.LockAfterIdleMinutes <= 0 ? "Never" : _settings.LockAfterIdleMinutes + " minutes",
+                v => _settings.LockAfterIdleMinutes = v == "Never" ? 0 : int.Parse(v.Split(' ')[0])),
             extraWords: "idle lock away timeout minutes pin");
-        AddMoreSettingsRowsLater2();
     }
 
-    partial void AddMoreSettingsRowsLater2();
 }

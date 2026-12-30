@@ -9,9 +9,9 @@ using System.Windows;
 
 namespace Lemnis;
 
-// Daily self-update, like Search: check a feed once a day, download the zip, verify SHA-256 AND an RSA signature
-// made with the publisher's private key, stage it, and swap the files in when the app next closes.
-// Nothing restarts on its own. Without UpdateFeedUrl (settings.json) and UpdatePublicKeyXml (below) nothing happens.
+// Self-update: check the configured feed on launch, verify the zip's SHA-256 and (when configured) the publisher's RSA signature,
+// then stage it and swap the files in when the app next closes.
+// Nothing restarts on its own. A custom UpdateFeedUrl overrides the built-in feed.
 //
 // Feed JSON (served over HTTPS):  { "version": "0.13.0", "url": "https://.../Lemnis-0.13.0.zip",
 //                                   "sha256": "<hex of the zip>", "signature": "<base64 RSA-SHA256 over the sha256 hex text>" }
@@ -27,11 +27,12 @@ public partial class MainWindow
     /// </summary>
     private const string UpdateGitHubRepo = "ayanokoji17-tech/Lemnis";
     /// <summary>
-    /// Built-in address of the update file (latest.json) hosted on the Lemnis GitHub Pages site.
-    /// Lemnis checks it every time it opens. Must be https.
+    /// Default latest.json hosted on the Lemnis GitHub Pages site. A non-empty UpdateFeedUrl overrides it.
     /// </summary>
     private const string UpdateLinkUrl = "https://ayanokoji17-tech.github.io/Lemnis/latest.json";
-    private string UpdateFeedAddress => UpdateLinkUrl.Length > 0 ? UpdateLinkUrl : (_settings.UpdateFeedUrl ?? "").Trim();
+    private string UpdateFeedAddress => string.IsNullOrWhiteSpace(_settings.UpdateFeedUrl)
+        ? UpdateLinkUrl
+        : _settings.UpdateFeedUrl.Trim();
 
     private static bool GitHubUpdatesConfigured =>
         UpdateGitHubRepo.Contains('/') && !UpdateGitHubRepo.StartsWith("YOUR-", StringComparison.Ordinal);

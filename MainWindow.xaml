@@ -4,7 +4,7 @@
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="Lemnis" Width="1220" Height="760" MinWidth="400" MinHeight="360"
         WindowStyle="None" WindowStartupLocation="CenterScreen"
-        Icon="browser_logo.png"
+        Icon="app.ico"
         Background="{DynamicResource ShellBrush}"
         TextElement.Foreground="{DynamicResource TextBrush}"
         FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13"
@@ -40,6 +40,9 @@
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlHoverBrush}"/>
                             </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.72"/>
+                            </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.38"/>
                             </Trigger>
@@ -68,6 +71,9 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.86"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.72"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -170,6 +176,9 @@
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlBrush}"/>
                             </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.72"/>
+                            </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.32"/>
                             </Trigger>
@@ -201,6 +210,9 @@
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlHoverBrush}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
                             </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.72"/>
+                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -218,6 +230,9 @@
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="#E05246"/>
                                 <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#B83D34"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -779,15 +794,16 @@
                     <Border Width="1" Height="14" Background="{DynamicResource BorderSubtleBrush}" Margin="6,0,2,0" VerticalAlignment="Center"/>
 
                     <Button x:Name="MinButton" Style="{StaticResource CaptionButton}" Content="&#xE921;" ToolTip="Minimize"/>
-                    <Button x:Name="MaxButton" Style="{StaticResource CaptionButton}" Content="&#xE922;" ToolTip="Maximize"/>
+                    <Button x:Name="MaxButton" Style="{StaticResource CaptionButton}" Content="&#xE922;" ToolTip="Maximize / Restore"/>
                     <Button x:Name="CloseButton" Style="{StaticResource CloseCaptionButton}" Content="&#xE8BB;" ToolTip="Close"/>
                 </StackPanel>
 
                 <!-- Left: Logo, Nav Arrows, Sidebar Fold Toggle -->
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Width="22" Height="22" CornerRadius="6" Background="{DynamicResource ActiveTabBrush}" Margin="2,0,8,0" Padding="2"
+                    <Border Width="26" Height="26" CornerRadius="6" Background="{DynamicResource CardBrush}" Margin="2,0,8,0"
                             shell:WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Lemnis">
-                        <Image Source="browser_logo.png" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <Image x:Name="BrandMarkSmall" Width="22" Height="22" Source="browser_logo_mark.png"
+                               Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
                     </Border>
 
                     <Button x:Name="SidebarToggleBtn" Style="{StaticResource GhostButton}" ToolTip="Toggle sidebar (Ctrl+S)" Margin="0,0,4,0">
@@ -1180,7 +1196,7 @@
                         <StackPanel>
                             <DockPanel Margin="0,0,0,8">
                                 <Button x:Name="SpacePopoverCloseBtn" DockPanel.Dock="Right" Style="{StaticResource GhostButton}"
-                                        Content="✕" Width="20" Height="20" FontSize="9.5"/>
+                                        Content="✕" Width="20" Height="20" FontSize="9.5" ToolTip="Close color and texture controls"/>
                                 <TextBlock x:Name="SpacePopoverTitle" Text="Space colour" FontWeight="SemiBold" FontSize="12.5"
                                            VerticalAlignment="Center"/>
                             </DockPanel>
@@ -1194,6 +1210,10 @@
                                 <Button x:Name="SwatchDarkBtn" Style="{StaticResource SwatchDotButton}" Background="#23252A" ToolTip="Graphite Dark" Tag="#23252A"/>
                             </WrapPanel>
                             <StackPanel x:Name="GradientEditorHost" Margin="0,0,0,8"/>
+                            <TextBlock Text="Texture" FontSize="11.5" Margin="0,0,0,3"
+                                       Foreground="{DynamicResource SubtleBrush}"/>
+                            <ComboBox x:Name="SidebarTextureCombo" Margin="0,0,0,8"
+                                      ToolTip="Choose a texture for the browser background"/>
                             <Button x:Name="SpacePopoverCustomBtn" Style="{StaticResource ToolButton}"
                                     Content="Open Theme &amp; Color Wheel..." FontSize="11.5" Padding="8,5"/>
                         </StackPanel>
@@ -1214,7 +1234,7 @@
                         <StackPanel>
                             <DockPanel Margin="0,0,0,8">
                                 <Button x:Name="SpaceEditCloseBtn" DockPanel.Dock="Right" Style="{StaticResource GhostButton}"
-                                        Content="✕" Width="20" Height="20" FontSize="9.5"/>
+                                        Content="✕" Width="20" Height="20" FontSize="9.5" ToolTip="Cancel Space edit"/>
                                 <TextBlock x:Name="SpaceEditTitle" Text="New Space" FontWeight="SemiBold" FontSize="12.5"
                                            VerticalAlignment="Center"/>
                             </DockPanel>
@@ -1252,7 +1272,7 @@
 
             <!-- Main Content Viewport Frame (Inset card surrounded by Space-tinted shell) -->
             <Border x:Name="ViewportOuterFrame" Grid.Column="2" Margin="0,0,10,10" CornerRadius="12"
-                    Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1">
+                    Background="Transparent" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1">
                 <Grid>
                     <!-- WebView2 Split Grid (overlays hide WebArea because WebView2 is an HWND) -->
                     <!-- Split view (0.14.69): one cell. PrimaryHost = the active tab, Pane2-4 = split pages. MainWindow.Split.cs sizes and
@@ -1271,8 +1291,8 @@
                                     <DockPanel>
                                         <Button x:Name="Pane2CloseBtn" DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="✕" Width="22" Height="22" FontSize="9.5" ToolTip="Close this pane (its page becomes a tab)"/>
                                         <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="0,0,4,0">
-                                            <Button x:Name="Pane2BackBtn" Style="{StaticResource GhostButton}" Content="←" Width="22" Height="22" FontSize="11"/>
-                                            <Button x:Name="Pane2ReloadBtn" Style="{StaticResource GhostButton}" Content="⟳" Width="22" Height="22" FontSize="11"/>
+                                            <Button x:Name="Pane2BackBtn" Style="{StaticResource GhostButton}" Content="←" Width="22" Height="22" FontSize="11" ToolTip="Go back"/>
+                                            <Button x:Name="Pane2ReloadBtn" Style="{StaticResource GhostButton}" Content="⟳" Width="22" Height="22" FontSize="11" ToolTip="Reload page"/>
                                         </StackPanel>
                                         <TextBox x:Name="Pane2UrlBox" Tag="2" Height="26" Padding="8,2" FontSize="11.5"/>
                                     </DockPanel>
@@ -1292,8 +1312,8 @@
                                     <DockPanel>
                                         <Button x:Name="Pane3CloseBtn" DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="✕" Width="22" Height="22" FontSize="9.5" ToolTip="Close this pane (its page becomes a tab)"/>
                                         <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="0,0,4,0">
-                                            <Button x:Name="Pane3BackBtn" Style="{StaticResource GhostButton}" Content="←" Width="22" Height="22" FontSize="11"/>
-                                            <Button x:Name="Pane3ReloadBtn" Style="{StaticResource GhostButton}" Content="⟳" Width="22" Height="22" FontSize="11"/>
+                                            <Button x:Name="Pane3BackBtn" Style="{StaticResource GhostButton}" Content="←" Width="22" Height="22" FontSize="11" ToolTip="Go back"/>
+                                            <Button x:Name="Pane3ReloadBtn" Style="{StaticResource GhostButton}" Content="⟳" Width="22" Height="22" FontSize="11" ToolTip="Reload page"/>
                                         </StackPanel>
                                         <TextBox x:Name="Pane3UrlBox" Tag="3" Height="26" Padding="8,2" FontSize="11.5"/>
                                     </DockPanel>
@@ -1313,8 +1333,8 @@
                                     <DockPanel>
                                         <Button x:Name="Pane4CloseBtn" DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="✕" Width="22" Height="22" FontSize="9.5" ToolTip="Close this pane (its page becomes a tab)"/>
                                         <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="0,0,4,0">
-                                            <Button x:Name="Pane4BackBtn" Style="{StaticResource GhostButton}" Content="←" Width="22" Height="22" FontSize="11"/>
-                                            <Button x:Name="Pane4ReloadBtn" Style="{StaticResource GhostButton}" Content="⟳" Width="22" Height="22" FontSize="11"/>
+                                            <Button x:Name="Pane4BackBtn" Style="{StaticResource GhostButton}" Content="←" Width="22" Height="22" FontSize="11" ToolTip="Go back"/>
+                                            <Button x:Name="Pane4ReloadBtn" Style="{StaticResource GhostButton}" Content="⟳" Width="22" Height="22" FontSize="11" ToolTip="Reload page"/>
                                         </StackPanel>
                                         <TextBox x:Name="Pane4UrlBox" Tag="4" Height="26" Padding="8,2" FontSize="11.5"/>
                                     </DockPanel>
@@ -1676,6 +1696,7 @@
                         <Grid>
                             <!-- Wallpaper layer: same NewTabWallpaperBrush as the Dia start page (transparent when no image is set) -->
                             <Border x:Name="ZenWallpaperLayer" Background="{DynamicResource NewTabWallpaperBrush}" CornerRadius="11" IsHitTestVisible="False"/>
+                            <Border x:Name="ZenTextureLayer" CornerRadius="11" IsHitTestVisible="False" Visibility="Collapsed"/>
                             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="560">
                                 <TextBlock Text="Command Bar" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource SubtleBrush}" Margin="6,0,0,8"/>
                                 <Border Background="{DynamicResource CardBrush}" CornerRadius="14" Padding="6"
@@ -1703,6 +1724,7 @@
                             </Grid.RowDefinitions>
 
                             <Border x:Name="DiaWallpaperLayer" Grid.Row="0" Grid.RowSpan="2" Background="{DynamicResource NewTabWallpaperBrush}" CornerRadius="11"/>
+                            <Border x:Name="DiaTextureLayer" Grid.Row="0" Grid.RowSpan="2" CornerRadius="11" IsHitTestVisible="False" Visibility="Collapsed"/>
 
                             <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="18,16,18,0">
                                 <Button x:Name="HomeBgButton" Style="{StaticResource ToolButton}" Background="{DynamicResource ControlBrush}"
@@ -1719,23 +1741,14 @@
                             </StackPanel>
 
                             <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" Width="600" Margin="0,-28,0,0">
-                                <Border HorizontalAlignment="Center" CornerRadius="16" Padding="18,8" Margin="0,0,0,20"
+                                <Border HorizontalAlignment="Center" CornerRadius="16" Padding="8" Margin="0,0,0,20"
                                         Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1">
                                     <Border.Effect>
                                         <DropShadowEffect BlurRadius="22" ShadowDepth="4" Opacity="0.14" Color="#000000"/>
                                     </Border.Effect>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Viewbox Width="38" Height="32" Margin="0,0,12,0" VerticalAlignment="Center">
-                                            <Canvas Width="64" Height="56">
-                                                <!-- L + infinity monogram colored dynamically by the active background gradient -->
-                                                <Path x:Name="InfinityMark" Data="M32,30 C22,13 3,10 3,29 C3,48 22,48 32,30 C42,12 61,10 61,29 C61,48 42,48 32,30 Z"
-                                                      StrokeThickness="5.2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                                      Stroke="{DynamicResource TextBrush}"/>
-                                                <Path x:Name="LemnisLMark" Data="M20,1 L20,39 C20,46 25,50 33,50 L46,50"
-                                                      StrokeThickness="5.2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                                      Stroke="{DynamicResource TextBrush}"/>
-                                            </Canvas>
-                                        </Viewbox>
+                                        <Image x:Name="NewTabLogoMark" Width="75" Height="45" Margin="0,0,12,0"
+                                               Source="browser_logo_mark.png" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
                                         <TextBlock Text="Lemnis" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="26" FontWeight="SemiBold"
                                                    VerticalAlignment="Center" Opacity="0.96"/>
                                     </StackPanel>
@@ -1854,9 +1867,8 @@
                                         <TextBlock x:Name="SetupStepLabel" DockPanel.Dock="Right" Text="Step 1 of 4" FontSize="11.5"
                                                    Foreground="{DynamicResource SubtleBrush}" VerticalAlignment="Center"/>
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Border Width="24" Height="24" CornerRadius="6" Background="{DynamicResource ControlBrush}" Padding="2" Margin="0,0,10,0">
-                                                <Image Source="browser_logo.png" Stretch="Uniform"/>
-                                            </Border>
+                                            <Image x:Name="SetupBrandMark" Width="24" Height="24" Margin="0,0,10,0" Source="browser_logo_mark.png"
+                                                   Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
                                             <TextBlock Text="Welcome to Lemnis" FontSize="20" FontWeight="SemiBold"/>
                                         </StackPanel>
                                     </DockPanel>

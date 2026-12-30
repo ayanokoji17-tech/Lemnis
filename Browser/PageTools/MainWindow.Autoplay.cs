@@ -6,14 +6,12 @@ namespace Lemnis;
 // permission in the site info popup keep their own setting. UNVERIFIED that the WebView2 runtime honours the switch.
 public partial class MainWindow
 {
-    partial void AddMoreSettingsRowsLater5()
+    private void AddAutoplaySettingsRows()
     {
         AddRow("Browsing", "autoplay", "Autoplay", "\uE768", "\uE768",
             "Block autoplay with sound", "Videos and audio may not start with sound until you click on the page. Muted videos still play. Restart to apply",
-            SettingCheck(_settings.BlockAutoplaySound, v => _settings.BlockAutoplaySound = v),
+            SettingCheck(() => _settings.BlockAutoplaySound, v => _settings.BlockAutoplaySound = v),
             extraWords: "autoplay auto play sound video audio block mute media");
-        AddMoreSettingsRowsLater6();
     }
 
-    partial void AddMoreSettingsRowsLater6();
 }

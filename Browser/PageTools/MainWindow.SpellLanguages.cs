@@ -41,14 +41,12 @@ public partial class MainWindow
         catch { /* engine already running on this folder, or no access */ }
     }
 
-    partial void AddMoreSettingsRowsLater15()
+    private void AddSpellLanguageSettingsRows()
     {
         AddRow("Keyboard & Mouse", "mouse", "Typing", "\uE962", "\uE962",
             "Spell-check languages", "Languages to check, e.g. en-US, hi, fr (install each language in Windows first). Empty = your Windows language. Restart to apply",
-            SettingText(_settings.SpellLanguages, v => _settings.SpellLanguages = v, 200),
+            SettingText(() => _settings.SpellLanguages, v => _settings.SpellLanguages = v, 200),
             extraWords: "spell check spelling languages dictionary multiple several english hindi french german");
-        AddMoreSettingsRowsLater16();
     }
 
-    partial void AddMoreSettingsRowsLater16();
 }

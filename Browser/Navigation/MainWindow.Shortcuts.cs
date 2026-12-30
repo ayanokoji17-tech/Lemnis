@@ -26,7 +26,7 @@ public partial class MainWindow
     };
 
     // Ctrl+Shift+letter combos the app already uses; a custom shortcut may not take them.
-    private static readonly string[] ReservedCombos = { "S+i", "S+a", "S+p", "S+b", "S+o", "S+k", "S+y", "S+v", "S+u", "S+x", "S+s", "S+d", "S+[", "S+]" };
+    private static readonly string[] ReservedCombos = { "S+i", "S+a", "S+p", "S+b", "S+o", "S+k", "S+y", "S+v", "S+u", "S+x", "S+s", "S+d", "S+f", "S+[", "S+]" };
 
     private bool RemapShortcut(ref string key, ref bool shift)
     {
@@ -45,17 +45,36 @@ public partial class MainWindow
 
     private bool IsCustomCombo(string id) => _settings.CustomShortcuts.Values.Contains(id);
 
-    private void WireCustomShortcuts(CoreWebView2 core)
+    private void WireCustomShortcuts(CoreWebView2 core, bool includeEmpty = false)
     {
-        if (RunFlags.Bench || _settings.CustomShortcuts.Count == 0) return;
+        if (RunFlags.Bench || (!includeEmpty && _settings.CustomShortcuts.Count == 0 && _settings.CustomUrlShortcuts.Count == 0)) return;
         try
         {
             var keys = new Dictionary<string, bool>();
             foreach (var v in _settings.CustomShortcuts.Values) keys[v] = true;
+            foreach (var v in _settings.CustomUrlShortcuts.Keys) keys[v] = true;
             // also let the page forward the old combos so they are swallowed consistently (the app then ignores them)
             _ = core.AddScriptToExecuteOnDocumentCreatedAsync("window.__qbKeys=" + JsonSerializer.Serialize(keys) + ";");
         }
         catch { }
+    }
+
+    private void RefreshCustomShortcutScripts()
+    {
+        foreach (var window in AllWindows.ToList())
+            foreach (var tab in window.AllTabsForEngine())
+                if (tab.View.CoreWebView2 is { } core) window.WireCustomShortcuts(core, includeEmpty: true);
+    }
+
+    private static string? NormalizeShortcutUrl(string input)
+    {
+        string candidate = input.Trim();
+        if (candidate.Length == 0) return null;
+        if (!candidate.Contains("://", StringComparison.Ordinal)) candidate = "https://" + candidate;
+        if (!Uri.TryCreate(candidate, UriKind.Absolute, out var uri)
+            || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+            return null;
+        return uri.AbsoluteUri;
     }
 
     private string ComboLabel(string id) => id.StartsWith("S+") ? "Ctrl+Shift+" + id.Substring(2).ToUpperInvariant() : "Ctrl+" + id.ToUpperInvariant();
@@ -65,13 +84,70 @@ public partial class MainWindow
         var (bg, fg, card, subtle) = DialogColors();
         var rows = new StackPanel { Margin = new Thickness(14) };
         rows.Children.Add(new TextBlock { Text = "Customise shortcuts", Foreground = fg, FontSize = 15, FontWeight = FontWeights.SemiBold });
-        var msg = new TextBlock { Text = "Click Change, then press Ctrl+Shift+a letter.", Foreground = subtle, Margin = new Thickness(0, 2, 0, 10), TextWrapping = TextWrapping.Wrap };
+        var msg = new TextBlock { Text = "Use Ctrl+Shift+a letter. Existing pages need a reload after changes.", Foreground = subtle, Margin = new Thickness(0, 2, 0, 10), TextWrapping = TextWrapping.Wrap };
         rows.Children.Add(msg);
+        rows.Children.Add(new TextBlock { Text = "Open a website", Foreground = fg, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 4, 0, 4) });
+        var urlRow = new Grid { Margin = new Thickness(0, 0, 0, 6) };
+        urlRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        urlRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var urlBox = new TextBox { MinWidth = 200, Margin = new Thickness(0, 0, 6, 0), ToolTip = "Website URL, e.g. https://example.com" };
+        var addUrlButton = MakeDialogButton("Add shortcut");
+        Grid.SetColumn(addUrlButton, 1);
+        urlRow.Children.Add(urlBox);
+        urlRow.Children.Add(addUrlButton);
+        rows.Children.Add(urlRow);
+        var urlRows = new StackPanel { Margin = new Thickness(0, 0, 0, 8) };
+        rows.Children.Add(urlRows);
+        rows.Children.Add(new TextBlock { Text = "Browser actions", Foreground = fg, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 4, 0, 4) });
         var win = new Window { Title = "Customise shortcuts", Owner = this, Background = bg, Width = 460, Height = 560,
             WindowStartupLocation = WindowStartupLocation.CenterOwner };
         string? waiting = null;
+        string? pendingUrl = null;
+        const string UrlShortcutTarget = "\0url";
         var combos = new Dictionary<string, TextBlock>();
         var changeButtons = new Dictionary<string, Button>();
+
+        void RefreshUrlRows()
+        {
+            urlRows.Children.Clear();
+            foreach (var pair in _settings.CustomUrlShortcuts.OrderBy(x => x.Key, StringComparer.Ordinal))
+            {
+                var row = new Grid { Margin = new Thickness(0, 2, 0, 2) };
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                var url = new TextBlock
+                {
+                    Text = pair.Value,
+                    Foreground = subtle,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                    ToolTip = pair.Value
+                };
+                var combo = new TextBlock
+                {
+                    Text = ComboLabel(pair.Key),
+                    Foreground = subtle,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Margin = new Thickness(8, 0, 8, 0)
+                };
+                var remove = MakeDialogButton("Remove");
+                remove.Click += (_, _) =>
+                {
+                    _settings.CustomUrlShortcuts.Remove(pair.Key);
+                    QueueSave();
+                    RefreshCustomShortcutScripts();
+                    msg.Text = "Shortcut removed. Reload already-open pages to release its key.";
+                    RefreshUrlRows();
+                };
+                Grid.SetColumn(combo, 1);
+                Grid.SetColumn(remove, 2);
+                row.Children.Add(url);
+                row.Children.Add(combo);
+                row.Children.Add(remove);
+                urlRows.Children.Add(row);
+            }
+        }
 
         void Refresh()
         {
@@ -80,7 +156,21 @@ public partial class MainWindow
                 combos[a.Id].Text = _settings.CustomShortcuts.TryGetValue(a.Id, out var c) ? ComboLabel(c) : a.Default;
                 changeButtons[a.Id].Content = waiting == a.Id ? "Press keys…" : "Change";
             }
+            RefreshUrlRows();
         }
+
+        addUrlButton.Click += (_, _) =>
+        {
+            pendingUrl = NormalizeShortcutUrl(urlBox.Text);
+            if (pendingUrl is null)
+            {
+                msg.Text = "Enter a valid website URL; https:// is added if you omit the scheme.";
+                return;
+            }
+            waiting = UrlShortcutTarget;
+            msg.Text = "Press Ctrl+Shift+a letter to open this website (Esc cancels).";
+            win.Focus();
+        };
 
         foreach (var a in ShortcutActions)
         {
@@ -101,7 +191,17 @@ public partial class MainWindow
             changeButtons[a.Id] = change;
             string id = a.Id;
             change.Click += (_, _) => { waiting = id; msg.Text = "Press Ctrl+Shift+a letter for \"" + a.Label + "\" (Esc cancels)"; Refresh(); win.Focus(); };
-            reset.Click += (_, _) => { if (_settings.CustomShortcuts.Remove(id)) QueueSave(); waiting = null; msg.Text = "Reset to " + a.Default; Refresh(); };
+            reset.Click += (_, _) =>
+            {
+                if (_settings.CustomShortcuts.Remove(id))
+                {
+                    QueueSave();
+                    RefreshCustomShortcutScripts();
+                }
+                waiting = null;
+                msg.Text = "Reset to " + a.Default;
+                Refresh();
+            };
         }
 
         win.PreviewKeyDown += (_, e) =>
@@ -114,13 +214,27 @@ public partial class MainWindow
             var mods = Keyboard.Modifiers;
             if (mods != (ModifierKeys.Control | ModifierKeys.Shift) || k < Key.A || k > Key.Z) { msg.Text = "Use Ctrl+Shift+a letter"; return; }
             string combo = "S+" + ((char)('a' + (k - Key.A))).ToString();
-            bool takenByAction = ShortcutActions.Any(x => x.Id == combo && !_settings.CustomShortcuts.ContainsKey(x.Id) && x.Id != waiting);
-            bool takenByCustom = _settings.CustomShortcuts.Any(kv => kv.Value == combo && kv.Key != waiting);
-            if (Array.IndexOf(ReservedCombos, combo) >= 0 || takenByAction || takenByCustom)
+            bool addingUrl = waiting == UrlShortcutTarget;
+            bool takenByAction = ShortcutActions.Any(x => x.Id == combo && !_settings.CustomShortcuts.ContainsKey(x.Id) && (addingUrl || x.Id != waiting));
+            bool takenByCustom = _settings.CustomShortcuts.Any(kv => kv.Value == combo && (addingUrl || kv.Key != waiting));
+            bool takenByUrl = _settings.CustomUrlShortcuts.ContainsKey(combo);
+            if (Array.IndexOf(ReservedCombos, combo) >= 0 || takenByAction || takenByCustom || takenByUrl)
             { msg.Text = ComboLabel(combo) + " is already used. Try another."; return; }
-            _settings.CustomShortcuts[waiting] = combo;
+            if (addingUrl)
+            {
+                _settings.CustomUrlShortcuts[combo] = pendingUrl!;
+                urlBox.Clear();
+                pendingUrl = null;
+                RefreshCustomShortcutScripts();
+                msg.Text = "Website shortcut saved. Reload already-open pages to use it.";
+            }
+            else
+            {
+                _settings.CustomShortcuts[waiting] = combo;
+                RefreshCustomShortcutScripts();
+                msg.Text = "Saved " + ComboLabel(combo) + ". Pages already open need a reload to use it.";
+            }
             QueueSave();
-            msg.Text = "Saved " + ComboLabel(combo) + ". Pages already open need a reload to use it.";
             waiting = null;
             Refresh();
         };
@@ -131,15 +245,13 @@ public partial class MainWindow
         win.ShowDialog();
     }
 
-    partial void AddMoreSettingsRowsLater6()
+    private void AddShortcutSettingsRows()
     {
         var open = MakeDialogButton("Customise…");
         open.Click += (_, _) => ShowShortcutsEditor();
         AddRow("Keyboard & Mouse", "shortcuts", "Shortcuts", "\uE765", "\uE765",
-            "Customise shortcuts", "Change the keys for common actions (Ctrl+Shift+letter)",
-            open, extraWords: "shortcuts keyboard hotkeys remap rebind keys customise customize");
-        AddMoreSettingsRowsLater7();
+            "Customise shortcuts", "Rebind browser actions or assign Ctrl+Shift+letter to a website",
+            open, extraWords: "shortcuts keyboard hotkeys remap rebind keys website URL custom customise customize");
     }
 
-    partial void AddMoreSettingsRowsLater7();
 }

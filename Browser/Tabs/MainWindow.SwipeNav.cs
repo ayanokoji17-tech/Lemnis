@@ -44,27 +44,11 @@ public partial class MainWindow
     private static double SwipeDx(JsonElement root) =>
         root.TryGetProperty("dx", out var d) && d.ValueKind == JsonValueKind.Number ? d.GetDouble() : 0;
 
-    private static readonly string[] OwnSwipeNavHosts =
-    {
-        "instagram.com", "twitter.com", "x.com",
-        "reddit.com", "tiktok.com", "open.spotify.com", "photos.google.com",
-        "maps.google.com", "figma.com", "canva.com", "notion.so", "discord.com"
-    };
-
-    private static bool IsSiteWithOwnSwipeNav(string? url)
-    {
-        string host = UrlUtil.HostOf(url).ToLowerInvariant();
-        if (host.Length == 0) return false;
-        foreach (var h in OwnSwipeNavHosts)
-            if (host == h || host.EndsWith("." + h, StringComparison.Ordinal)) return true;
-        return false;
-    }
-
     private void OnSwipeDelta(int pane, double dx)
     {
         if (!_settings.SwipeNavigation || AnyOverlayOpen()) return;
         var coreCheck = pane == 1 ? _active?.View?.CoreWebView2 : _paneViews[pane]?.CoreWebView2;
-        if (coreCheck == null || IsSiteWithOwnSwipeNav(coreCheck.Source))
+        if (coreCheck == null)
         {
             _swipeSum = 0;
             HideSwipeBubble();
