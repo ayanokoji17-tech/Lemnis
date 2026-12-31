@@ -203,7 +203,6 @@ public partial class MainWindow
         UseLetterFavicons = _settings.UseLetterFavicons;
         IsolateSpacesCheck.IsChecked = _settings.IsolateSpaceProfiles;
         GeneralAutofillCheck.IsChecked = _settings.GeneralAutofillEnabled;
-        DefaultHomeUrlBox.Text = string.IsNullOrWhiteSpace(_settings.DefaultHomeUrl) ? "https://www.ecosia.org" : _settings.DefaultHomeUrl;
         GradientAngleSlider.Value = _settings.GradientAngle;
         GradientAngleLabel.Text = $"{_settings.GradientAngle:0}°";
         ProfileModeInfoText.Text = _isolationActive

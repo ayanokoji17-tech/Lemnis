@@ -155,11 +155,8 @@ public partial class MainWindow
         FrameworkElement? importWrap)
     {
         // 1. GENERAL
-        AddRow("General", "browser", "Your browser", "\uE774", "\uE80F",
-            "Default start / home URL", "Shown when a tab opens in Home mode",
-            DefaultHomeUrlBox, extraWords: "startup home url");
         AddRow("General", "browser", "Your browser", "\uE774", "\uE737",
-            "New tab opens", "\"Home\" opens your Home URL in a tab; \"Zen bar\" and \"Dia bar\" open the built-in Lemnis search bar",
+            "New tab opens", "Choose a built-in Lemnis start page",
             NewTabModeCombo, extraWords: "new tab startup");
         if (importWrap != null)
         {

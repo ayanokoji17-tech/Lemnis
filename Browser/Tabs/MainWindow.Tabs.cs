@@ -20,7 +20,7 @@ public partial class MainWindow
     {
         var space = _spaces.FirstOrDefault(s => s.Name == spaceName) ?? _current ?? _spaces[0];
         bool blank = string.IsNullOrWhiteSpace(url);
-        string target = blank ? (!isPrivate && UseHomeForNewTabs ? HomeTargetUrl : "") : url!;
+        string target = blank ? "" : url!;
         var tab = new BrowserTab(target, space.Name, isPrivate);
         space.Tabs.Add(tab);
 
@@ -89,16 +89,10 @@ public partial class MainWindow
         tab.View.Visibility = Visibility.Visible;
         tab.InactiveSince = null;
 
-        // the start page belongs to blank tabs only; "Home" mode gives a blank non-private tab its Home URL
+        // The built-in start page belongs to blank tabs only.
         if (_ready)
         {
-            if (string.IsNullOrEmpty(tab.Url) && !tab.IsPrivate && UseHomeForNewTabs)
-            {
-                tab.Url = HomeTargetUrl;
-                try { tab.View.CoreWebView2?.Navigate(HomeTargetUrl); } catch { }
-                CloseOverlays();
-            }
-            else if (string.IsNullOrEmpty(tab.Url)) ShowStartPage();
+            if (string.IsNullOrEmpty(tab.Url)) ShowStartPage();
             else CloseOverlays();
         }
 

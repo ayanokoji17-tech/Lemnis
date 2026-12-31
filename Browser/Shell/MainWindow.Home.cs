@@ -4,10 +4,7 @@ using System.Windows.Input;
 
 namespace Lemnis;
 
-// Homepage + Home button (0.14.85, queue 5 item 60).
-// Settings > General > "Homepage" / "Default start / home URL" (kept in sync) and "Show Home button".
-// The Home button sits right after Reload in the top bar; Alt+Home and >home do the same. New tabs also open this
-// address when "New tab opens" is set to "Home" (the default); choose "Zen bar" or "Dia bar" for the built-in start bar.
+// The Home button opens the built-in start page; Alt+Home and >home do the same.
 public partial class MainWindow
 {
     private Button? _homeButton;
@@ -15,9 +12,7 @@ public partial class MainWindow
     private void GoHome()
     {
         CloseOverlays();
-        string text = HomeTargetUrl;
-        if (text.Length == 0) { ShowStartPage(); return; }
-        _ = NavigateActiveAsync(text);
+        ShowStartPage();
     }
 
     private void UpdateHomeButton()
@@ -43,15 +38,6 @@ public partial class MainWindow
 
     private void AddHomeSettingsRows()
     {
-        AddRow("General", "home", "Home", "\uE80F", "\uE80F",
-            "Homepage", "Address opened by the Home button, Alt+Home, >home, and new tabs in \"Home\" mode. Same address as Default start / home URL",
-            SettingText(() => _settings.HomePageUrl, v =>
-            {
-                _settings.HomePageUrl = v;
-                _settings.DefaultHomeUrl = v;
-                if (DefaultHomeUrlBox.Text != v) DefaultHomeUrlBox.Text = v;
-            }, 300),
-            extraWords: "homepage home page start address url");
         AddRow("General", "home", "Home", "\uE80F", "\uE80F",
             "Show Home button", "Adds a Home button next to Reload",
             SettingCheck(() => _settings.ShowHomeButton, v => { _settings.ShowHomeButton = v; UpdateHomeButton(); }),

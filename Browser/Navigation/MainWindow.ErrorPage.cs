@@ -18,14 +18,23 @@ public partial class MainWindow
 {
     private void WireErrorPage(CoreWebView2 core)
     {
+        ulong latestNavigationId = 0;
+        var cancelledNavigationIds = new HashSet<ulong>();
+        core.NavigationStarting += (_, e) =>
+        {
+            latestNavigationId = e.NavigationId;
+            if (e.Cancel) cancelledNavigationIds.Add(e.NavigationId);
+        };
         core.NavigationCompleted += async (s, e) =>
         {
-            if (e.IsSuccess || !_settings.CustomErrorPage) return;
+            if (cancelledNavigationIds.Remove(e.NavigationId) || e.IsSuccess || !_settings.CustomErrorPage
+                || e.NavigationId != latestNavigationId) return;
             if (!IsReachabilityError(e.WebErrorStatus)) return;
             try
             {
                 string url = core.Source ?? "";
                 if (!url.StartsWith("http", StringComparison.OrdinalIgnoreCase)) return;   // chrome-error:// or about:blank: nothing to show
+                if (e.NavigationId != latestNavigationId) return;
                 await core.ExecuteScriptAsync(BuildErrorPageScript(url, e.WebErrorStatus));
             }
             catch { }

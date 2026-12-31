@@ -1525,9 +1525,6 @@
                                             <StackPanel x:Name="SettingsGeneralSection">
                                                 <TextBlock Text="General &amp; Startup" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,12"/>
 
-                                                <TextBlock Text="Default start / home URL" Foreground="{DynamicResource SubtleBrush}" FontSize="12"/>
-                                                <TextBox x:Name="DefaultHomeUrlBox" Margin="0,4,0,12"/>
-
                                                 <TextBlock Text="New tab opens" Foreground="{DynamicResource SubtleBrush}" FontSize="12"/>
                                                 <ComboBox x:Name="NewTabModeCombo" Margin="0,4,0,12"/>
 

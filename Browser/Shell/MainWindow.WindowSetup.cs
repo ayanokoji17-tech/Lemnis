@@ -18,7 +18,7 @@ public partial class MainWindow
 
     private void WireUi()
     {
-        NewTabModeCombo.ItemsSource = new[] { "Home", "Zen bar", "Dia bar" };
+        NewTabModeCombo.ItemsSource = new[] { "Zen bar", "Dia bar" };
         ThemePresetCombo.ItemsSource = new[] { "Search Light", "Search Dark", "Midnight", "Daylight", "Forest", "Sunset", "Custom" };
 
         MinButton.Click += (s, e) => WindowState = WindowState.Minimized;
@@ -166,7 +166,7 @@ public partial class MainWindow
         NewTabModeCombo.SelectionChanged += (s, e) =>
         {
             if (_loadingUi) return;
-            _settings.NewTabMode = NewTabModeCombo.SelectedItem as string ?? "Home";
+            _settings.NewTabMode = NewTabModeCombo.SelectedItem as string ?? "Dia bar";
             QueueSave();
         };
         ThemePresetCombo.SelectionChanged += ThemePresetCombo_SelectionChanged;

@@ -1,0 +1,89 @@
+name: publish-feed
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release tag
+        required: true
+        type: string
+      release_version:
+        description: Release version
+        required: true
+        type: string
+      release_sha256:
+        description: Release ZIP SHA-256
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish-feed:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Write latest.json for the in-app updater
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          RELEASE_VERSION: ${{ inputs.release_version }}
+          RELEASE_SHA256: ${{ inputs.release_sha256 }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          from pathlib import Path
+          from urllib.parse import quote
+
+          tag = os.environ["RELEASE_TAG"]
+          version = os.environ["RELEASE_VERSION"]
+          sha256 = os.environ["RELEASE_SHA256"].lower()
+          if not re.fullmatch(r"v\d+\.\d+\.\d+", tag) or tag != f"v{version}":
+              raise SystemExit("Invalid release tag or version")
+          if not re.fullmatch(r"[0-9a-f]{64}", sha256):
+              raise SystemExit("Invalid release ZIP SHA-256")
+
+          feed = {
+              "url": f"https://github.com/ayanokoji17-tech/Lemnis/releases/download/{quote(tag, safe='')}/Lemnis-win-x64.zip",
+              "rollout": 100,
+              "version": version,
+              "sha256": sha256,
+          }
+          output = json.dumps(feed, indent=4)
+          Path("website/latest.json").write_text(output + "\n", encoding="utf-8")
+          print(output)
+          PY
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./website
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Commit latest.json to main
+        continue-on-error: true
+        env:
+          RELEASE_VERSION: ${{ inputs.release_version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add website/latest.json
+          git diff --cached --quiet || git commit -m "Publish $RELEASE_VERSION update feed"
+          git push origin HEAD:main

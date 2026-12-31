@@ -341,7 +341,7 @@ public class SpaceInfo : INotifyPropertyChanged
 
 public class BrowserSettings
 {
-    public int UiVersion { get; set; } = 3;
+    public int UiVersion { get; set; } = 4;
     public bool SetupCompleted { get; set; } = false;
     /// <summary>The password manager screen has been answered (MainWindow.PasswordManager.cs).</summary>
     public bool PasswordManagerChosen { get; set; }
@@ -415,8 +415,6 @@ public class BrowserSettings
     public bool MouseGestures { get; set; } = false;
     /// <summary>Energy saver (0.14.84): "Off" | "When on battery" | "Always".</summary>
     public string EnergySaver { get; set; } = "Off";
-    /// <summary>Homepage address for the Home button (0.14.85); empty = start page.</summary>
-    public string HomePageUrl { get; set; } = "";
     /// <summary>Show the Home button next to Reload (0.14.85), default off.</summary>
     public bool ShowHomeButton { get; set; } = false;
     /// <summary>Show the microphone (voice search) button next to Home (0.14.86), default off.</summary>
@@ -554,7 +552,6 @@ public class BrowserSettings
     public bool AskWhereToSave { get; set; } = false;
 
     public string NewTabMode { get; set; } = "Dia bar";
-    public string DefaultHomeUrl { get; set; } = "https://www.ecosia.org";
     public bool AdsEnabled { get; set; } = true;
     public bool VerticalTabs { get; set; } = true;
     public bool SidebarVisible { get; set; } = true;
@@ -655,8 +652,6 @@ public class BrowserSettings
                     else if (!s.PreventCrossSiteTracking && s.TrackingPreventionLevel == "Balanced")
                         s.TrackingPreventionLevel = "Off";
                     s.PreventCrossSiteTracking = s.TrackingPreventionLevel != "Off";
-                    if (string.IsNullOrWhiteSpace(s.HomePageUrl)) s.HomePageUrl = s.DefaultHomeUrl ?? "";
-                    s.DefaultHomeUrl = s.HomePageUrl;
                     // One-time visual migration for untouched v1 defaults so the Search-inspired theme applies
                     if (s.UiVersion < 2)
                     {
@@ -685,12 +680,12 @@ public class BrowserSettings
                         }
                         s.UiVersion = 2;
                     }
-                    if (s.UiVersion < 3)
+                    if (s.UiVersion < 4)
                     {
-                        if (string.Equals(s.NewTabMode, "Home", StringComparison.OrdinalIgnoreCase)
-                            && string.Equals(s.HomePageUrl, "https://www.ecosia.org", StringComparison.OrdinalIgnoreCase))
+                        if (!string.Equals(s.NewTabMode, "Zen bar", StringComparison.OrdinalIgnoreCase)
+                            && !string.Equals(s.NewTabMode, "Dia bar", StringComparison.OrdinalIgnoreCase))
                             s.NewTabMode = "Dia bar";
-                        s.UiVersion = 3;
+                        s.UiVersion = 4;
                     }
                     // The Search presets now show the ground colour they really paint in the Primary box (white / #1C1C1C).
                     // Settings saved by older versions still hold the old Primary values; untouched ones are moved over (a hand-edited preset is "Custom", so it is never hit).

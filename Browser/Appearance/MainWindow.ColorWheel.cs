@@ -35,14 +35,6 @@ public partial class MainWindow
         NavHistoryRadio.Checked += (_, _) => UpdateSettingsSectionVisibility();
         UpdateSettingsSectionVisibility();
 
-        DefaultHomeUrlBox.TextChanged += (_, _) =>
-        {
-            if (_loadingUi) return;
-            _settings.DefaultHomeUrl = DefaultHomeUrlBox.Text.Trim();
-            _settings.HomePageUrl = _settings.DefaultHomeUrl;
-            QueueSave();
-        };
-
         SettingsResetDefaultsButton.Click += (_, _) =>
         {
             var def = new BrowserSettings();
