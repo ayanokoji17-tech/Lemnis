@@ -269,10 +269,12 @@ public partial class MainWindow
                 MessageBox.Show(this, "The backup's settings.json could not be read.", "Restore backup", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return false;
             }
+            restored.ExtraBrowserArguments = _settings.ExtraBrowserArguments;
+            settingsJson = JsonSerializer.Serialize(restored);
 
             bool hasAutofill = zip.GetEntry("autofill.json") != null || zip.GetEntry("autofill.dat") != null;
             string details = "This will replace your current settings" + (hasAutofill ? ", bookmarks/history and saved address autofill" : ", bookmarks and history") +
-                             " with the backup.\n\nPasswords and payment cards are not part of Lemnis backups.\n\nThe app will restart to finish restoring.";
+                             " with the backup.\n\nPasswords and payment cards are not part of Lemnis backups. Advanced Chromium switches are kept from the current profile.\n\nThe app will restart to finish restoring.";
             if (MessageBox.Show(this, details, "Restore Lemnis backup", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
                 return false;
 

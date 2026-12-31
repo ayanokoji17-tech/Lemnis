@@ -96,15 +96,22 @@ public partial class MainWindow
                     break;
                 case "ext.install":
                     {
+                        var storeRef = ExtensionStore.StoreRefFromUrl(e.Source);
+                        if (storeRef is not { } expected) break;
+
                         string extId = Prop(root, "id");
                         string extStore = Prop(root, "store");
-                        if (string.IsNullOrWhiteSpace(extStore)) extStore = "chrome";
-                        if (extId.Length > 0)
+                        if (!string.Equals(extId, expected.Id, StringComparison.OrdinalIgnoreCase)
+                            || !string.Equals(extStore, expected.Store, StringComparison.OrdinalIgnoreCase))
+                            break;
+
+                        if (ExtensionStore.Load().Any(x => x.Id == expected.Id))
                         {
-                            if (ExtensionStore.Load().Any(x => x.Id == extId))
-                                OpenExtensionsWindow();
-                            else
-                                _ = InstallFromStorePageAsync(extId, extStore);
+                            OpenExtensionsWindow();
+                        }
+                        else
+                        {
+                            ShowToast("Add this extension to Lemnis?", () => _ = InstallFromStorePageAsync(expected.Id, expected.Store), "Add", 15);
                         }
                     }
                     break;

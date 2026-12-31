@@ -341,7 +341,7 @@ public class SpaceInfo : INotifyPropertyChanged
 
 public class BrowserSettings
 {
-    public int UiVersion { get; set; } = 2;
+    public int UiVersion { get; set; } = 3;
     public bool SetupCompleted { get; set; } = false;
     /// <summary>The password manager screen has been answered (MainWindow.PasswordManager.cs).</summary>
     public bool PasswordManagerChosen { get; set; }
@@ -553,7 +553,7 @@ public class BrowserSettings
     /// <summary>Show a Save As dialog for every download.</summary>
     public bool AskWhereToSave { get; set; } = false;
 
-    public string NewTabMode { get; set; } = "Home";
+    public string NewTabMode { get; set; } = "Dia bar";
     public string DefaultHomeUrl { get; set; } = "https://www.ecosia.org";
     public bool AdsEnabled { get; set; } = true;
     public bool VerticalTabs { get; set; } = true;
@@ -684,6 +684,13 @@ public class BrowserSettings
                             }
                         }
                         s.UiVersion = 2;
+                    }
+                    if (s.UiVersion < 3)
+                    {
+                        if (string.Equals(s.NewTabMode, "Home", StringComparison.OrdinalIgnoreCase)
+                            && string.Equals(s.HomePageUrl, "https://www.ecosia.org", StringComparison.OrdinalIgnoreCase))
+                            s.NewTabMode = "Dia bar";
+                        s.UiVersion = 3;
                     }
                     // The Search presets now show the ground colour they really paint in the Primary box (white / #1C1C1C).
                     // Settings saved by older versions still hold the old Primary values; untouched ones are moved over (a hand-edited preset is "Custom", so it is never hit).

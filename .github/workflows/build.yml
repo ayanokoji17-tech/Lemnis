@@ -8,11 +8,16 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
     runs-on: windows-latest
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+      sha256: ${{ steps.hash.outputs.sha256 }}
     steps:
       - uses: actions/checkout@v4
 
@@ -58,8 +63,12 @@ jobs:
         run: Compress-Archive -Path publish\Lemnis.exe -DestinationPath Lemnis-win-x64.zip
 
       - name: Checksum file for the in-app updater
+        id: hash
         shell: pwsh
-        run: (Get-FileHash Lemnis-win-x64.zip -Algorithm SHA256).Hash.ToLower() | Set-Content -NoNewline Lemnis-win-x64.zip.sha256
+        run: |
+          $h = (Get-FileHash Lemnis-win-x64.zip -Algorithm SHA256).Hash.ToLower()
+          $h | Set-Content -NoNewline Lemnis-win-x64.zip.sha256
+          "sha256=$h" >> $env:GITHUB_OUTPUT
 
       - uses: actions/upload-artifact@v4
         with:
@@ -77,3 +86,64 @@ jobs:
             dist/Lemnis-Setup.exe
             Lemnis-win-x64.zip
             Lemnis-win-x64.zip.sha256
+
+  publish-feed:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Write latest.json for the in-app updater
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_VERSION: ${{ needs.build.outputs.version }}
+          RELEASE_SHA256: ${{ needs.build.outputs.sha256 }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from urllib.parse import quote
+
+          feed = {
+              "url": f"https://github.com/ayanokoji17-tech/Lemnis/releases/download/{quote(os.environ['RELEASE_TAG'], safe='')}/Lemnis-win-x64.zip",
+              "rollout": 100,
+              "version": os.environ["RELEASE_VERSION"],
+              "sha256": os.environ["RELEASE_SHA256"],
+          }
+          output = json.dumps(feed, indent=4)
+          Path("website/latest.json").write_text(output + "\n", encoding="utf-8")
+          print(output)
+          PY
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./website
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Commit latest.json to main
+        continue-on-error: true
+        env:
+          RELEASE_VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add website/latest.json
+          git diff --cached --quiet || git commit -m "Publish $RELEASE_VERSION update feed"
+          git push origin HEAD:main
