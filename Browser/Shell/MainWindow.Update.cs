@@ -239,7 +239,9 @@ public partial class MainWindow
             if (!Version.TryParse(ver, out var latest) || latest <= current)
             {
                 if (!quiet) ShowToast("No updates available. You're up to date, my friend.");
-                return true;
+                // The Pages manifest can lag behind GitHub (or point at an older build). For the built-in
+                // feed, fall through to the GitHub releases check so a published release still installs.
+                return !string.IsNullOrWhiteSpace(_settings.UpdateFeedUrl);
             }
             if (!url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) return false;
             // staged rollout: "rollout": 10 in latest.json means only ~10% of installs take it yet; 0 pauses it. "Check now" always takes it.
