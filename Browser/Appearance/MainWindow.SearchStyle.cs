@@ -62,16 +62,14 @@ public partial class MainWindow
         ApplyCustomTextColor();   // the Search presets set TextBrush above; a chosen text colour must survive that
 
         // blank tab and overlays: plain ground, one quiet field
-        foreach (var overlay in new[] { SettingsOverlay, ZenOverlay, DiaOverlay, PeekOverlay, SetupOverlay })
+        foreach (var overlay in new[] { SettingsOverlay, DiaOverlay, PeekOverlay, SetupOverlay })
         {
             if (!(ReferenceEquals(overlay, SettingsOverlay) && _settingsBackdropOn))
                 overlay.SetResourceReference(Border.BackgroundProperty, "SurfaceBrush");
             overlay.CornerRadius = new CornerRadius(0);
         }
         // the wallpaper layers inside the start pages must be square too, or the image corners are clipped round
-        ZenWallpaperLayer.CornerRadius = new CornerRadius(0);
         DiaWallpaperLayer.CornerRadius = new CornerRadius(0);
-        ZenTextureLayer.CornerRadius = new CornerRadius(0);
         DiaTextureLayer.CornerRadius = new CornerRadius(0);
         ApplyNewTabGradient();
         DiaGlowBorder.Effect = null;
@@ -120,7 +118,6 @@ public partial class MainWindow
         if (_settings.UseGradient)
         {
             DiaOverlay.Background = Brushes.Transparent;
-            ZenOverlay.Background = Brushes.Transparent;
         }
         else
         {
@@ -129,7 +126,6 @@ public partial class MainWindow
                 ? MultiStopBrush(dotColors, angle, 0xFF)
                 : new LinearGradientBrush(start, end, angle);
             DiaOverlay.Background = page;
-            ZenOverlay.Background = page;
         }
         var markColors = BrandMarkGradientColors();
         Color markSurface = (Application.Current.TryFindResource("CardBrush") as SolidColorBrush)?.Color ?? Colors.White;

@@ -156,7 +156,7 @@ public partial class MainWindow
     {
         // 1. GENERAL
         AddRow("General", "browser", "Your browser", "\uE774", "\uE737",
-            "New tab opens", "Choose a built-in Lemnis start page",
+            "New tab opens", "New tabs use the Classic style start page",
             NewTabModeCombo, extraWords: "new tab startup");
         if (importWrap != null)
         {

@@ -84,7 +84,7 @@ public partial class MainWindow
                     o.Opacity = 1;
                     o.InvalidateVisual();
                 }
-                if (DiaOverlay.Visibility == Visibility.Visible || ZenOverlay.Visibility == Visibility.Visible)
+                if (DiaOverlay.Visibility == Visibility.Visible)
                     ApplyNewTabGradient();
                 return;
             }

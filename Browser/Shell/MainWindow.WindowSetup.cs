@@ -18,7 +18,7 @@ public partial class MainWindow
 
     private void WireUi()
     {
-        NewTabModeCombo.ItemsSource = new[] { "Zen bar", "Dia bar" };
+        NewTabModeCombo.ItemsSource = new[] { "Classic style" };
         ThemePresetCombo.ItemsSource = new[] { "Search Light", "Search Dark", "Midnight", "Daylight", "Forest", "Sunset", "Custom" };
 
         MinButton.Click += (s, e) => WindowState = WindowState.Minimized;
@@ -160,7 +160,7 @@ public partial class MainWindow
         NewTabModeCombo.SelectionChanged += (s, e) =>
         {
             if (_loadingUi) return;
-            _settings.NewTabMode = NewTabModeCombo.SelectedItem as string ?? "Dia bar";
+            _settings.NewTabMode = NewTabModeCombo.SelectedItem as string ?? "Classic style";
             QueueSave();
         };
         ThemePresetCombo.SelectionChanged += ThemePresetCombo_SelectionChanged;
@@ -173,13 +173,6 @@ public partial class MainWindow
         WireTextColor();   // MainWindow.TextColor.cs
         foreach (var cb in new[] { UseGradientCheck, IsolateSpacesCheck, GeneralAutofillCheck, TintWindowWithSpaceCheck, UseLetterFaviconsCheck, GlassWindowCheck })
             cb.Click += SettingsCheckChanged;
-
-        // ctrl-t-ZenBox
-        ZenBox.PreviewKeyDown += (s, e) => { if ((Keyboard.Modifiers & ModifierKeys.Control) != 0 && e.Key == Key.T) { e.Handled = true; _ = NewTabAsync(); } };
-        ZenBox.KeyDown += async (s, e) =>
-        {
-            if (e.Key == Key.Enter) { e.Handled = true; await OpenFromBarAsync(ZenBox.Text); }
-        };
 
         DiaGoButton.Click += async (_, _) => await OpenFromBarAsync(DiaBox.Text);
         HomeBgButton.Click += (_, _) => PickNewTabWallpaper();

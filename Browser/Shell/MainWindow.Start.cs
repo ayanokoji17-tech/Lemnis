@@ -13,17 +13,8 @@ public partial class MainWindow
 
     private void ShowStartPage()
     {
-        if (string.Equals(_settings.NewTabMode, "Zen bar", StringComparison.OrdinalIgnoreCase))
-        {
-            ZenBox.Text = "";
-            ShowOverlay(ZenOverlay);
-            FocusLater(ZenBox);
-        }
-        else
-        {
-            DiaBox.Text = "";
-            ShowOverlay(DiaOverlay);
-            FocusLater(DiaBox);
-        }
+        DiaBox.Text = "";
+        ShowOverlay(DiaOverlay);
+        FocusLater(DiaBox);
     }
 }

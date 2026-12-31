@@ -169,12 +169,10 @@ public partial class MainWindow
         if (_settings.UseGradient)
         {
             DiaOverlay.Background = Brushes.Transparent;
-            ZenOverlay.Background = Brushes.Transparent;
         }
         else if (!_settings.SearchStyle)
         {
             DiaOverlay.SetResourceReference(Border.BackgroundProperty, "PrimaryBrush");
-            ZenOverlay.SetResourceReference(Border.BackgroundProperty, "PrimaryBrush");
         }
         ApplySearchStyle();
         if (!_settings.SearchStyle) ApplyNewTabGradient();

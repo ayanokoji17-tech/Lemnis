@@ -58,8 +58,8 @@ public partial class MainWindow : Window
     };
 
     private Border[] Overlays => _nameOverlay == null
-        ? new[] { SettingsOverlay, ZenOverlay, DiaOverlay, PeekOverlay, SetupOverlay }
-        : new[] { SettingsOverlay, ZenOverlay, DiaOverlay, PeekOverlay, SetupOverlay, _nameOverlay };
+        ? new[] { SettingsOverlay, DiaOverlay, PeekOverlay, SetupOverlay }
+        : new[] { SettingsOverlay, DiaOverlay, PeekOverlay, SetupOverlay, _nameOverlay };
 
     public MainWindow() : this(null, null, null, null) { }
 

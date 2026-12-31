@@ -124,8 +124,6 @@ public partial class MainWindow
             _textureLayer.Visibility = Visibility.Collapsed;
             DiaTextureLayer.Background = null;
             DiaTextureLayer.Visibility = Visibility.Collapsed;
-            ZenTextureLayer.Background = null;
-            ZenTextureLayer.Visibility = Visibility.Collapsed;
             UpdateViewportShellBackground();
             return;
         }
@@ -140,9 +138,6 @@ public partial class MainWindow
         DiaTextureLayer.Background = brush;
         DiaTextureLayer.Opacity = strength;
         DiaTextureLayer.Visibility = Visibility.Visible;
-        ZenTextureLayer.Background = brush;
-        ZenTextureLayer.Opacity = strength;
-        ZenTextureLayer.Visibility = Visibility.Visible;
         UpdateViewportShellBackground();
     }
 

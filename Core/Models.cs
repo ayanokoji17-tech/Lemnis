@@ -551,7 +551,7 @@ public class BrowserSettings
     /// <summary>Show a Save As dialog for every download.</summary>
     public bool AskWhereToSave { get; set; } = false;
 
-    public string NewTabMode { get; set; } = "Dia bar";
+    public string NewTabMode { get; set; } = "Classic style";
     public bool AdsEnabled { get; set; } = true;
     public bool VerticalTabs { get; set; } = true;
     public bool SidebarVisible { get; set; } = true;
@@ -680,13 +680,13 @@ public class BrowserSettings
                         }
                         s.UiVersion = 2;
                     }
-                    if (s.UiVersion < 4)
+                    if (s.UiVersion < 5)
                     {
-                        if (!string.Equals(s.NewTabMode, "Zen bar", StringComparison.OrdinalIgnoreCase)
-                            && !string.Equals(s.NewTabMode, "Dia bar", StringComparison.OrdinalIgnoreCase))
-                            s.NewTabMode = "Dia bar";
-                        s.UiVersion = 4;
+                        s.NewTabMode = "Classic style";
+                        s.UiVersion = 5;
                     }
+                    else if (!string.Equals(s.NewTabMode, "Classic style", StringComparison.OrdinalIgnoreCase))
+                        s.NewTabMode = "Classic style";
                     // The Search presets now show the ground colour they really paint in the Primary box (white / #1C1C1C).
                     // Settings saved by older versions still hold the old Primary values; untouched ones are moved over (a hand-edited preset is "Custom", so it is never hit).
                     if (s.ThemePreset == "Search Light" && string.Equals(s.PrimaryColor, "#F5F5F4", StringComparison.OrdinalIgnoreCase)) s.PrimaryColor = "#FFFFFF";
