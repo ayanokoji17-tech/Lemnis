@@ -9,15 +9,10 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 jobs:
   build:
     runs-on: windows-latest
-    outputs:
-      version: ${{ steps.ver.outputs.version }}
-      sha256: ${{ steps.hash.outputs.sha256 }}
     steps:
       - uses: actions/checkout@v4
 
@@ -63,12 +58,8 @@ jobs:
         run: Compress-Archive -Path publish\Lemnis.exe -DestinationPath Lemnis-win-x64.zip
 
       - name: Checksum file for the in-app updater
-        id: hash
         shell: pwsh
-        run: |
-          $h = (Get-FileHash Lemnis-win-x64.zip -Algorithm SHA256).Hash.ToLower()
-          $h | Set-Content -NoNewline Lemnis-win-x64.zip.sha256
-          "sha256=$h" >> $env:GITHUB_OUTPUT
+        run: (Get-FileHash Lemnis-win-x64.zip -Algorithm SHA256).Hash.ToLower() | Set-Content -NoNewline Lemnis-win-x64.zip.sha256
 
       - uses: actions/upload-artifact@v4
         with:
@@ -86,47 +77,3 @@ jobs:
             dist/Lemnis-Setup.exe
             Lemnis-win-x64.zip
             Lemnis-win-x64.zip.sha256
-
-  publish-feed:
-    needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-
-      - name: Write latest.json for the in-app updater
-        shell: bash
-        run: |
-          cat > website/latest.json <<EOF
-          {
-              "url": "https://github.com/ayanokoji17-tech/Lemnis/releases/download/${{ github.ref_name }}/Lemnis-win-x64.zip",
-              "rollout": 100,
-              "version": "${{ needs.build.outputs.version }}",
-              "sha256": "${{ needs.build.outputs.sha256 }}"
-          }
-          EOF
-          cat website/latest.json
-
-      - uses: actions/configure-pages@v5
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./website
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
-
-      - name: Commit latest.json to main
-        continue-on-error: true
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add website/latest.json
-          git diff --cached --quiet || git commit -m "Publish ${{ needs.build.outputs.version }} update feed"
-          git push origin HEAD:main
