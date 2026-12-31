@@ -15,7 +15,7 @@ namespace Lemnis;
 
 public partial class MainWindow
 {
-        // ---------------------------------------------------------------- Zen-style media controller
+    private bool _syncingHorizontalMediaVolume;
 
     private void WireMediaControllerUi()
     {
@@ -33,6 +33,17 @@ public partial class MainWindow
         MediaPrevBtn.Click += async (_, _) => await MediaStepTrackAsync(-1);
         MediaNextBtn.Click += async (_, _) => await MediaStepTrackAsync(1);
         MediaMuteBtn.Click += (_, _) => ToggleMediaMute();
+        HorizontalMediaJumpBtn.Click += async (_, _) => await JumpToMediaTabAsync(HorizontalMediaController.Tag as BrowserTab);
+        HorizontalMediaPrevBtn.Click += async (_, _) => await MediaStepTrackAsync(-1, HorizontalMediaController.Tag as BrowserTab);
+        HorizontalMediaPlayPauseBtn.Click += async (_, _) => await ToggleMediaPlayPauseAsync(HorizontalMediaController.Tag as BrowserTab);
+        HorizontalMediaNextBtn.Click += async (_, _) => await MediaStepTrackAsync(1, HorizontalMediaController.Tag as BrowserTab);
+        HorizontalMediaMuteBtn.Click += (_, _) => ToggleMediaMute(HorizontalMediaController.Tag as BrowserTab);
+        HorizontalMediaVolumeSlider.ValueChanged += (_, e) =>
+        {
+            if (_syncingHorizontalMediaVolume || HorizontalMediaController.Tag is not BrowserTab tab) return;
+            tab.Volume = e.NewValue / 100.0;
+            _ = ApplyTabVolumeAsync(tab);
+        };
     }
 
     private IEnumerable<BrowserTab> AllLiveTabs() =>
@@ -88,7 +99,28 @@ public partial class MainWindow
         foreach (var tab in tabs)
             MediaCardsHost.Children.Add(CreateMediaCard(tab));
 
-        MediaCardsScroll.Visibility = tabs.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        MediaCardsScroll.Visibility = _settings.VerticalTabs && tabs.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        var horizontalMediaTab = tabs.FirstOrDefault();
+        HorizontalMediaController.Tag = horizontalMediaTab;
+        HorizontalMediaController.Visibility = !_settings.VerticalTabs && horizontalMediaTab != null
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+        if (horizontalMediaTab != null)
+        {
+            HorizontalMediaFavicon.Source = horizontalMediaTab.Icon;
+            HorizontalMediaTitleText.Text = string.IsNullOrWhiteSpace(horizontalMediaTab.Title)
+                ? "Playing media"
+                : horizontalMediaTab.Title;
+            HorizontalMediaHostText.Text = UrlUtil.HostOf(horizontalMediaTab.Url);
+            HorizontalMediaJumpBtn.ToolTip = $"Switch to {HorizontalMediaTitleText.Text}";
+            HorizontalMediaPlayPauseBtn.Content =
+                horizontalMediaTab.IsPlayingAudio && !(horizontalMediaTab == _mediaTab && _mediaPausedByUser) ? "⏸" : "▶";
+            HorizontalMediaMuteBtn.Content =
+                horizontalMediaTab.IsMuted || (horizontalMediaTab.View.CoreWebView2?.IsMuted ?? false) ? "🔇" : "🔊";
+            _syncingHorizontalMediaVolume = true;
+            HorizontalMediaVolumeSlider.Value = Math.Clamp(horizontalMediaTab.Volume * 100, 0, 100);
+            _syncingHorizontalMediaVolume = false;
+        }
         MediaControllerCard.Visibility = Visibility.Collapsed;
         IconMediaBtn.Visibility = Visibility.Collapsed;
         SyncMediaVisualizer(false);

@@ -8,7 +8,7 @@
     <RootNamespace>Lemnis</RootNamespace>
     <AssemblyName>Lemnis</AssemblyName>
     <ApplicationIcon>app.ico</ApplicationIcon>
-    <Version>0.14.143</Version>
+    <Version>0.14.144</Version>
 
     <!-- One-file publish (make-exe.bat): a single Lemnis.exe that runs by double-click, no .NET install needed. -->
     <PublishSingleFile>true</PublishSingleFile>

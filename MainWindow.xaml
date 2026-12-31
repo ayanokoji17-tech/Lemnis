@@ -797,6 +797,10 @@
                         <TextBlock Text="⚙" FontFamily="Segoe UI Symbol" FontSize="13"/>
                     </Button>
 
+                    <TextBlock x:Name="HorizontalProfileModeText" Margin="6,0" FontSize="10"
+                               VerticalAlignment="Center" Foreground="{DynamicResource SubtleBrush}"
+                               TextTrimming="CharacterEllipsis" MaxWidth="140" Visibility="Collapsed"/>
+
                     <Border Width="1" Height="14" Background="{DynamicResource BorderSubtleBrush}" Margin="6,0,2,0" VerticalAlignment="Center"/>
 
                     <Button x:Name="MinButton" Style="{StaticResource CaptionButton}" Content="&#xE921;" ToolTip="Minimize"/>
@@ -833,6 +837,53 @@
                         <DockPanel>
                             <Button x:Name="TopNewTabButton" DockPanel.Dock="Right" Style="{StaticResource GhostButton}"
                                     Content="+" Width="28" Height="28" FontSize="16" ToolTip="New tab (Ctrl+T)"/>
+                            <ScrollViewer x:Name="HorizontalPinScroll" DockPanel.Dock="Left" Width="156" Height="30"
+                                          HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                                <ItemsControl x:Name="HorizontalPinList">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Style="{StaticResource PillPinButton}" Width="32" Height="26" Margin="2,1"
+                                                    Padding="3" Tag="pin" ToolTip="{Binding Title}">
+                                                <Grid Width="22" Height="20">
+                                                    <TextBlock Text="{Binding Letter}" HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center" FontWeight="SemiBold" FontSize="11">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Icon}" Value="{x:Null}">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=UseLetterFavicons}" Value="True">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                    <Image Source="{Binding Icon}" Width="16" Height="16" HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality">
+                                                        <Image.Style>
+                                                            <Style TargetType="Image">
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=UseLetterFavicons}" Value="True">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Image.Style>
+                                                    </Image>
+                                                </Grid>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
                             <ListBox x:Name="TopTabList" ItemTemplate="{StaticResource TabItemTemplate}"
                                      ItemContainerStyle="{StaticResource TopTabItemStyle}"
                                      ScrollViewer.HorizontalScrollBarVisibility="Hidden"
@@ -884,16 +935,39 @@
                             </Grid>
 
                             <DockPanel x:Name="HorizontalPinsRow" Grid.Row="2" Visibility="Collapsed" Height="30"
-                                       LastChildFill="True" Margin="0,0,0,1" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                                       LastChildFill="False" Margin="0,0,0,1" shell:WindowChrome.IsHitTestVisibleInChrome="True">
                                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <ComboBox x:Name="HorizontalSpaceCombo" Width="126" Height="26" Margin="0,0,4,0"
-                                              ToolTip="Switch Space">
-                                        <ComboBox.ItemTemplate>
-                                            <DataTemplate>
-                                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
-                                            </DataTemplate>
-                                        </ComboBox.ItemTemplate>
-                                    </ComboBox>
+                                    <Border x:Name="HorizontalMediaController" Visibility="Collapsed" Height="28"
+                                            Padding="4,0" Margin="0,0,8,0" CornerRadius="9" BorderThickness="1"
+                                            Background="{DynamicResource ControlBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button x:Name="HorizontalMediaJumpBtn" Style="{StaticResource GhostButton}"
+                                                    Height="26" Padding="2,0" ToolTip="Switch to playing tab">
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Border Width="18" Height="18" CornerRadius="4" Background="{DynamicResource ActiveTabBrush}">
+                                                        <Image x:Name="HorizontalMediaFavicon" Width="15" Height="15"
+                                                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                    </Border>
+                                                    <StackPanel Margin="5,0,5,0" VerticalAlignment="Center">
+                                                        <TextBlock x:Name="HorizontalMediaTitleText" FontSize="10.5" MaxWidth="105"
+                                                                   TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock x:Name="HorizontalMediaHostText" FontSize="8.5" MaxWidth="105"
+                                                                   Foreground="{DynamicResource SubtleBrush}" TextTrimming="CharacterEllipsis"/>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button x:Name="HorizontalMediaPrevBtn" Style="{StaticResource GhostButton}"
+                                                    Width="22" Height="22" Padding="0" Content="⏮" ToolTip="Previous / restart"/>
+                                            <Button x:Name="HorizontalMediaPlayPauseBtn" Style="{StaticResource GhostButton}"
+                                                    Width="22" Height="22" Padding="0" Content="▶" ToolTip="Play / pause"/>
+                                            <Button x:Name="HorizontalMediaNextBtn" Style="{StaticResource GhostButton}"
+                                                    Width="22" Height="22" Padding="0" Content="⏭" ToolTip="Next / skip"/>
+                                            <Button x:Name="HorizontalMediaMuteBtn" Style="{StaticResource GhostButton}"
+                                                    Width="22" Height="22" Padding="0" Content="🔊" ToolTip="Mute / unmute"/>
+                                            <Slider x:Name="HorizontalMediaVolumeSlider" Width="56" Height="20" Minimum="0" Maximum="100"
+                                                    Value="100" ToolTip="Media volume" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Border>
                                     <Button x:Name="HorizontalAddSpaceButton" Style="{StaticResource GhostButton}" Width="26"
                                             Content="+" ToolTip="New Space"/>
                                     <Button x:Name="HorizontalRenameSpaceButton" Style="{StaticResource GhostButton}" Width="26"
@@ -909,56 +983,6 @@
                                 <Button x:Name="HorizontalArchivedButton" DockPanel.Dock="Right" Style="{StaticResource GhostButton}"
                                         Width="32" Content="&#xE7B8;" FontFamily="Segoe MDL2 Assets" ToolTip="Archived tabs"
                                         Click="ArchivedTabs_Click"/>
-                                <TextBlock x:Name="HorizontalProfileModeText" DockPanel.Dock="Right" Margin="6,0"
-                                           FontSize="10" VerticalAlignment="Center" Foreground="{DynamicResource SubtleBrush}"
-                                           TextTrimming="CharacterEllipsis" MaxWidth="140"/>
-                                <ScrollViewer x:Name="HorizontalPinScroll" HorizontalScrollBarVisibility="Hidden"
-                                              VerticalScrollBarVisibility="Disabled">
-                                    <ItemsControl x:Name="HorizontalPinList">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <StackPanel Orientation="Horizontal"/>
-                                            </ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <Button Style="{StaticResource PillPinButton}" Width="32" Height="26" Margin="2,1"
-                                                        Padding="3" Tag="pin" ToolTip="{Binding Title}">
-                                                    <Grid Width="22" Height="20">
-                                                        <TextBlock Text="{Binding Letter}" HorizontalAlignment="Center"
-                                                                   VerticalAlignment="Center" FontWeight="SemiBold" FontSize="11">
-                                                            <TextBlock.Style>
-                                                                <Style TargetType="TextBlock">
-                                                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                                                    <Style.Triggers>
-                                                                        <DataTrigger Binding="{Binding Icon}" Value="{x:Null}">
-                                                                            <Setter Property="Visibility" Value="Visible"/>
-                                                                        </DataTrigger>
-                                                                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=UseLetterFavicons}" Value="True">
-                                                                            <Setter Property="Visibility" Value="Visible"/>
-                                                                        </DataTrigger>
-                                                                    </Style.Triggers>
-                                                                </Style>
-                                                            </TextBlock.Style>
-                                                        </TextBlock>
-                                                        <Image Source="{Binding Icon}" Width="16" Height="16" HorizontalAlignment="Center"
-                                                               VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality">
-                                                            <Image.Style>
-                                                                <Style TargetType="Image">
-                                                                    <Style.Triggers>
-                                                                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=UseLetterFavicons}" Value="True">
-                                                                            <Setter Property="Visibility" Value="Collapsed"/>
-                                                                        </DataTrigger>
-                                                                    </Style.Triggers>
-                                                                </Style>
-                                                            </Image.Style>
-                                                        </Image>
-                                                    </Grid>
-                                                </Button>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </ScrollViewer>
                 </DockPanel>
             </Grid>
         </Border>

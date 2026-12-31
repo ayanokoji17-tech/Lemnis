@@ -134,12 +134,6 @@ public partial class MainWindow
                 await SwitchSpaceAsync(sp);
             }
         };
-        HorizontalSpaceCombo.SelectionChanged += async (_, _) =>
-        {
-            if (_syncingSelection || !_ready) return;
-            if (HorizontalSpaceCombo.SelectedItem is SpaceInfo sp && sp != _current)
-                await SwitchSpaceAsync(sp);
-        };
         HorizontalPinScroll.PreviewMouseWheel += (_, e) =>
         {
             HorizontalPinScroll.ScrollToHorizontalOffset(HorizontalPinScroll.HorizontalOffset - e.Delta);
@@ -270,7 +264,6 @@ public partial class MainWindow
             HomeQuickPins.ItemsSource = _pins;
 
             SpaceList.ItemsSource = _spaces;
-            HorizontalSpaceCombo.ItemsSource = _spaces;
             foreach (var saved in (_parentSpaces ?? _settings.Spaces).ToList())
             {
                 var sp = _secondary ? CloneSpaceForNewWindow(saved) : saved;   // an extra window gets its own copy of each Space (own tabs, own pins)

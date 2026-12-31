@@ -397,6 +397,7 @@ public partial class MainWindow
 
         ApplySplitLayout();
         UpdateToolbarState();
+        UpdateMediaControllerUi();
         ApplySearchStyle();
         TopStripRow.Height = new GridLength(!vertical ? 104 : _settings.SearchStyle ? 34 : 38);
     }
@@ -446,6 +447,7 @@ public partial class MainWindow
         if (_isolationActive != _settings.IsolateSpaceProfiles) profile += " (restart to apply)";
         ProfileModeText.Text = profile;
         HorizontalProfileModeText.Text = profile;
+        HorizontalProfileModeText.Visibility = _settings.VerticalTabs ? Visibility.Collapsed : Visibility.Visible;
         UpdateToolbarExtras();
     }
 }

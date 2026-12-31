@@ -93,11 +93,15 @@ public partial class MainWindow
         _hairline!.Opacity = _settings.UseGradient ? 0.18 : 1.0;
         HorizontalTabBar.Margin = new Thickness(0, 0, TopBarControlsWidth, 0);
         if (_topAddressBar != null)
+        {
             _topAddressBar.Visibility = _settings.VerticalTabs ? Visibility.Visible : Visibility.Collapsed;
+            _topAddressBar.Margin = new Thickness(10, 0, TopBarControlsWidth + 10, 0);
+        }
+        ToastPill.Margin = new Thickness(0, 0, TopBarControlsWidth, 0);
     }
 
-    // Space the right-hand window controls take: gear (22 + 8) + three dots (12 + 8 each) + edge margin (6) + a little air.
-    private const double TopBarControlsWidth = 110;
+    // Reserve room for the profile label, gear, and traffic-light window controls in horizontal mode.
+    private double TopBarControlsWidth => 110 + (_settings.VerticalTabs ? 0 : 150);
 
     // The browser's gradient colours (theme colours, or a teal default). Shared by the new tab screen and the membership card.
     private (Color Start, Color End, double Angle, bool Dark) BrowserGradientColors()
@@ -357,7 +361,13 @@ public partial class MainWindow
             foreach (UIElement child in right.Children)
                 if (child != ToastPill) child.Visibility = Visibility.Collapsed;
 
-        var lights = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
+        var lights = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(0, 3, 6, 0)
+        };
 
         // small settings gear, left of the dots. GhostButton takes its colours from the theme resources, so it follows theme changes;
         // while Settings is open it stays lit, and a second click closes Settings again.
@@ -379,6 +389,10 @@ public partial class MainWindow
             else await TryHandleAddressCommandAsync(">settings");
         };
         SettingsOverlay.IsVisibleChanged += (_, _) => UpdateTopSettingsButtonState();
+        if (HorizontalProfileModeText.Parent is Panel profileParent)
+            profileParent.Children.Remove(HorizontalProfileModeText);
+        HorizontalProfileModeText.Visibility = _settings.VerticalTabs ? Visibility.Collapsed : Visibility.Visible;
+        lights.Children.Add(HorizontalProfileModeText);
         lights.Children.Add(_topSettingsButton);
         lights.Children.Add(Light("#FEBC2E", "Minimize", () => WindowState = WindowState.Minimized));
         lights.Children.Add(Light("#28C840", "Maximize", () => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized));
