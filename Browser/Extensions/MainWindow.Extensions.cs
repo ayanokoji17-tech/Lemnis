@@ -111,13 +111,31 @@ public partial class MainWindow
         }
     }
 
+    private CoreWebView2TrackingPreventionLevel TrackingLevelEnum() => _settings.TrackingPreventionLevel switch
+    {
+        "Off" => CoreWebView2TrackingPreventionLevel.None,
+        "Basic" => CoreWebView2TrackingPreventionLevel.Basic,
+        "Strict" => CoreWebView2TrackingPreventionLevel.Strict,
+        _ => CoreWebView2TrackingPreventionLevel.Balanced,
+    };
+
+    private void ApplyTrackingPreventionToAllCores()
+    {
+        foreach (var w in AllWindows.ToList())
+            foreach (var t in w.AllTabsForEngine())
+                if (t.View?.CoreWebView2 is { } core)
+                    try { core.Profile.PreferredTrackingPreventionLevel = TrackingLevelEnum(); } catch { }
+        PreventCrossSiteTrackingCheck.IsChecked = _settings.PreventCrossSiteTracking;
+        RefreshSettingsControlValues();
+    }
+
     private void ApplyEngineSettings(CoreWebView2 core)
     {
         try
         {
             core.Settings.IsGeneralAutofillEnabled = _settings.GeneralAutofillEnabled;
             ApplyPhishingProtection(core);   // MainWindow.Phishing.cs
-            // Lemnis never stores passwords: that is the chosen extension's job.
+            // Chromium's native autosave stays off: logins are handled by the chosen keeper extension or Lemnis's local DPAPI vault.
             core.Settings.IsPasswordAutosaveEnabled = false;
         }
         catch
@@ -126,9 +144,7 @@ public partial class MainWindow
         }
         try
         {
-            core.Profile.PreferredTrackingPreventionLevel = _settings.PreventCrossSiteTracking
-                ? CoreWebView2TrackingPreventionLevel.Balanced
-                : CoreWebView2TrackingPreventionLevel.Basic;
+            core.Profile.PreferredTrackingPreventionLevel = TrackingLevelEnum();
         }
         catch
         {
@@ -299,6 +315,9 @@ public partial class MainWindow
         _uboActive = _settings.ExtensionsEnabled && _settings.BakedUBlock &&
             ExtensionStore.Load().Any(r => r.Id == ExtensionStore.UBlockLiteId && r.Enabled) &&
             !_extErrors.ContainsKey(ExtensionStore.UBlockLiteId) && !_extErrors.ContainsKey("*");
+        // uBlock Lite is the primary blocker while active. If it was removed, disabled or refused by WebView2,
+        // switch the built-in blocker on for tabs that are already open (not only new ones).
+        ApplyAdFilterToAllTabs();
     }
 
     /// <summary>Installs uBlock Origin Lite on first run (and again if its folder vanished), unless the owner removed it.</summary>

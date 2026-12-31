@@ -20,7 +20,6 @@ public partial class MainWindow
     private void WireMediaControllerUi()
     {
         BuildMediaVisualizer();
-        BuildDynamicIsland();   // MainWindow.Island.cs: the notch + hover controller replace the sidebar card
         MediaDismissBtn.Click += (_, _) =>
         {
             _mediaTab = null;
@@ -64,7 +63,6 @@ public partial class MainWindow
 
     private void UpdateMediaControllerUi()
     {
-        // You are looking at the playing tab: if some OTHER tab is making sound, the card follows that one instead.
         if (_mediaTab != null && _mediaTab == _active)
         {
             var elsewhere = AllLiveTabs().FirstOrDefault(t => t != _active && t.IsPlayingAudio);
@@ -75,78 +73,200 @@ public partial class MainWindow
             }
         }
 
-        // The dynamic island shows for any tab that is playing (also the one you are on), while it plays, is paused from the island, or just stopped.
-        var tab = _mediaTab;
-        bool show = tab != null && (tab.IsPlayingAudio || _mediaPausedByUser || DateTime.UtcNow < _mediaGraceUntil);
-        if (tab is null || !show)
+        var tabs = AllLiveTabs()
+            .Distinct()
+            .Where(t => t.IsPlayingAudio && !t.Closed)
+            .ToList();
+        if (_mediaTab is not null
+            && (_mediaPausedByUser || DateTime.UtcNow < _mediaGraceUntil)
+            && !tabs.Contains(_mediaTab))
         {
-            _islandHasMedia = false;
-            RefreshIsland();
-            IconMediaBtn.Visibility = Visibility.Collapsed;
-            SyncMediaVisualizer(false);
-            return;
+            tabs.Insert(0, _mediaTab);
         }
 
-        _islandHasMedia = true;
-        IconMediaBtn.Visibility = Visibility.Collapsed;   // media lives in the dynamic island only
-        SyncMediaVisualizer(false);   // the little equalizer is gone
+        MediaCardsHost.Children.Clear();
+        foreach (var tab in tabs)
+            MediaCardsHost.Children.Add(CreateMediaCard(tab));
 
-        MediaTitleText.Text = string.IsNullOrWhiteSpace(tab.Title) ? "Playing media" : tab.Title;
-        UpdateIslandPill(tab);
-        RefreshIsland();
-        string host = UrlUtil.HostOf(tab.Url);
-        MediaHostText.Text = string.IsNullOrEmpty(host) ? tab.SpaceName : host;
+        MediaCardsScroll.Visibility = tabs.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        MediaControllerCard.Visibility = Visibility.Collapsed;
+        IconMediaBtn.Visibility = Visibility.Collapsed;
+        SyncMediaVisualizer(false);
+    }
 
-        if (tab.Icon != null)
+    private Border CreateMediaCard(BrowserTab tab)
+    {
+        var card = new Border
         {
-            MediaFaviconImg.Source = tab.Icon;
-            MediaFaviconImg.Visibility = Visibility.Visible;
-            MediaLetterText.Visibility = Visibility.Collapsed;
+            CornerRadius = new CornerRadius(12),
+            Padding = new Thickness(10, 8, 10, 8),
+            Margin = new Thickness(0, 0, 0, 8),
+            BorderThickness = new Thickness(1)
+        };
+        card.SetResourceReference(Border.BackgroundProperty, "ActiveTabBrush");
+        card.SetResourceReference(Border.BorderBrushProperty, "BorderSubtleBrush");
+
+        var content = new StackPanel();
+        var header = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
+        var actions = new StackPanel { Orientation = Orientation.Horizontal };
+
+        var pip = CreateMediaButton("⧉", "Float video");
+        pip.Click += async (_, _) => await FloatVideoInTabAsync(tab);
+        actions.Children.Add(pip);
+
+        bool muted = tab.IsMuted || (tab.View.CoreWebView2?.IsMuted ?? false);
+        var mute = CreateMediaButton(muted ? "🔇" : "🔊", "Mute / unmute tab");
+        mute.Click += (_, _) => ToggleMediaMute(tab);
+        actions.Children.Add(mute);
+        DockPanel.SetDock(actions, Dock.Right);
+        header.Children.Add(actions);
+
+        var jump = new Button
+        {
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            Padding = new Thickness(0),
+            HorizontalContentAlignment = HorizontalAlignment.Left,
+            ToolTip = "Switch to playing tab"
+        };
+        jump.SetResourceReference(Button.StyleProperty, "GhostButton");
+        jump.Click += async (_, _) => await JumpToMediaTabAsync(tab);
+
+        var info = new Grid();
+        info.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(28) });
+        info.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        var icon = new Border
+        {
+            Width = 22,
+            Height = 22,
+            CornerRadius = new CornerRadius(6),
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        icon.SetResourceReference(Border.BackgroundProperty, "ControlBrush");
+        if (tab.Icon is not null)
+        {
+            var image = new Image
+            {
+                Source = tab.Icon,
+                Width = 16,
+                Height = 16,
+                Stretch = Stretch.Uniform,
+                VerticalAlignment = VerticalAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Center
+            };
+            RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
+            icon.Child = image;
         }
         else
         {
-            MediaFaviconImg.Source = null;
-            MediaFaviconImg.Visibility = Visibility.Collapsed;
-            MediaLetterText.Text = tab.Letter == "·" ? "♫" : tab.Letter;
-            MediaLetterText.Visibility = Visibility.Visible;
+            icon.Child = new TextBlock
+            {
+                Text = tab.Letter == "·" ? "♫" : tab.Letter,
+                FontSize = 11,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            };
         }
+        info.Children.Add(icon);
 
-        bool isPlaying = tab.IsPlayingAudio && !_mediaPausedByUser;
-        string playGlyph = isPlaying ? "⏸" : "▶";
-        MediaPlayPauseBtn.Content = playGlyph;
-        IconMediaBtn.Content = playGlyph;
-        IconMediaBtn.ToolTip = $"{MediaTitleText.Text} ({(isPlaying ? "Click to pause" : "Click to play")}, right-click to mute)";
+        var labels = new StackPanel { Margin = new Thickness(6, 0, 2, 0), VerticalAlignment = VerticalAlignment.Center };
+        labels.Children.Add(new TextBlock
+        {
+            Text = string.IsNullOrWhiteSpace(tab.Title) ? "Playing media" : tab.Title,
+            FontSize = 12,
+            FontWeight = FontWeights.SemiBold,
+            TextTrimming = TextTrimming.CharacterEllipsis
+        });
+        string host = UrlUtil.HostOf(tab.Url);
+        var hostLabel = new TextBlock
+        {
+            Text = string.IsNullOrEmpty(host) ? tab.SpaceName : host,
+            FontSize = 10.5,
+            TextTrimming = TextTrimming.CharacterEllipsis
+        };
+        hostLabel.SetResourceReference(TextBlock.ForegroundProperty, "SubtleBrush");
+        labels.Children.Add(hostLabel);
+        Grid.SetColumn(labels, 1);
+        info.Children.Add(labels);
+        jump.Content = info;
+        header.Children.Add(jump);
+        content.Children.Add(header);
 
-        bool muted = tab.IsMuted || (tab.View.CoreWebView2?.IsMuted ?? false);
-        MediaMuteBtn.Content = muted ? "🔇" : "🔊";
+        var controls = new Grid { Margin = new Thickness(4, 0, 4, 0) };
+        for (int i = 0; i < 3; i++)
+            controls.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+        var previous = CreateMediaButton("⏮", "Previous / restart");
+        previous.HorizontalAlignment = HorizontalAlignment.Left;
+        previous.Click += async (_, _) => await MediaStepTrackAsync(-1, tab);
+        Grid.SetColumn(previous, 0);
+        controls.Children.Add(previous);
+
+        var playPause = CreateMediaButton(tab.IsPlayingAudio && !(tab == _mediaTab && _mediaPausedByUser) ? "⏸" : "▶", "Play / pause");
+        playPause.FontSize = 14;
+        playPause.HorizontalAlignment = HorizontalAlignment.Center;
+        playPause.Click += async (_, _) => await ToggleMediaPlayPauseAsync(tab);
+        Grid.SetColumn(playPause, 1);
+        controls.Children.Add(playPause);
+
+        var next = CreateMediaButton("⏭", "Next / skip");
+        next.HorizontalAlignment = HorizontalAlignment.Right;
+        next.Click += async (_, _) => await MediaStepTrackAsync(1, tab);
+        Grid.SetColumn(next, 2);
+        controls.Children.Add(next);
+        content.Children.Add(controls);
+        card.Child = content;
+        return card;
     }
 
-    private async Task JumpToMediaTabAsync()
+    private Button CreateMediaButton(string content, string tooltip)
     {
-        if (_mediaTab is null) return;
+        var button = new Button
+        {
+            Content = content,
+            Width = 22,
+            Height = 22,
+            Padding = new Thickness(0),
+            FontSize = 10,
+            ToolTip = tooltip
+        };
+        button.SetResourceReference(Button.StyleProperty, "GhostButton");
+        return button;
+    }
+
+    private async Task JumpToMediaTabAsync(BrowserTab? target = null)
+    {
+        var tab = target ?? _mediaTab;
+        if (tab is null) return;
         CloseOverlays();
-        var sp = _spaces.FirstOrDefault(s => s.Tabs.Contains(_mediaTab));
+        var sp = _spaces.FirstOrDefault(s => s.Tabs.Contains(tab));
         if (sp is null)
         {
             // Pinned live tab
-            await ActivateTabAsync(_mediaTab);
+            await ActivateTabAsync(tab);
             return;
         }
         if (_current != sp)
         {
-            sp.ActiveIndex = sp.Tabs.IndexOf(_mediaTab);
+            sp.ActiveIndex = sp.Tabs.IndexOf(tab);
             await SwitchSpaceAsync(sp);
         }
         else
         {
-            await ActivateTabAsync(_mediaTab);
+            await ActivateTabAsync(tab);
         }
     }
 
-    private async Task ToggleMediaPlayPauseAsync()
+    private async Task ToggleMediaPlayPauseAsync(BrowserTab? target = null)
     {
-        var core = _mediaTab?.View.CoreWebView2;
+        var tab = target ?? _mediaTab;
+        var core = tab?.View.CoreWebView2;
         if (core is null) return;
+        if (tab != _mediaTab)
+        {
+            _mediaTab = tab;
+            _mediaPausedByUser = false;
+        }
         const string js = """
         (() => {
           const media = Array.from(document.querySelectorAll('video, audio'))
@@ -172,9 +292,9 @@ public partial class MainWindow
         catch { }
     }
 
-    private async Task MediaStepTrackAsync(int dir)
+    private async Task MediaStepTrackAsync(int dir, BrowserTab? target = null)
     {
-        var core = _mediaTab?.View.CoreWebView2;
+        var core = (target ?? _mediaTab)?.View.CoreWebView2;
         if (core is null) return;
         string js = dir < 0
             ? """
@@ -246,16 +366,17 @@ public partial class MainWindow
         bool mute = !tab.IsMuted;
         tab.IsMuted = mute;
         if (core != null) core.IsMuted = mute;
-        if (tab == _mediaTab) UpdateMediaControllerUi();
+        UpdateMediaControllerUi();
         ShowToast(mute ? "Tab muted" : "Tab unmuted");
     }
 
-    private void ToggleMediaMute()
+    private void ToggleMediaMute(BrowserTab? target = null)
     {
-        var core = _mediaTab?.View.CoreWebView2;
-        if (core is null || _mediaTab is null) return;
+        var tab = target ?? _mediaTab;
+        var core = tab?.View.CoreWebView2;
+        if (core is null || tab is null) return;
         core.IsMuted = !core.IsMuted;
-        _mediaTab.IsMuted = core.IsMuted;
+        tab.IsMuted = core.IsMuted;
         UpdateMediaControllerUi();
     }
 }

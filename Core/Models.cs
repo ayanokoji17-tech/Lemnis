@@ -48,8 +48,6 @@ public static class UrlUtil
             string rest = text.Substring(sp + 1).Trim();
             if (rest.Length > 0 && siteShortcuts != null && siteShortcuts.TryGetValue(prefix, out var shortcutTmpl))
                 return FormatSearchTemplate(shortcutTmpl, rest);
-            if (rest.Length > 0 && string.Equals(prefix, "g", StringComparison.OrdinalIgnoreCase))
-                return "https://www.google.com/search?q=" + Uri.EscapeDataString(rest);
         }
         else if (siteShortcuts != null && siteShortcuts.TryGetValue(text, out var exactTmpl))
         {
@@ -371,6 +369,28 @@ public class BrowserSettings
     /// <summary>Warn (C# dialog) before loading plain http:// sites; local/intranet hosts are exempt.</summary>
     public bool HttpsOnly { get; set; }
     public bool PreventCrossSiteTracking { get; set; } = true;
+    /// <summary>"Off" | "Basic" | "Balanced" | "Strict" — WebView2 cross-site tracking prevention, independent of ad blocking (AdsEnabled).</summary>
+    public string TrackingPreventionLevel { get; set; } = "Balanced";
+    /// <summary>Show a screenshot/title preview card when hovering a tab in the tab strip.</summary>
+    public bool TabHoverPreviews { get; set; } = true;
+    /// <summary>Middle-click (or mouse wheel click) on a tab closes it.</summary>
+    public bool MiddleClickCloseTab { get; set; } = true;
+    /// <summary>Allow websites to show notifications (handled by Lemnis's own local notification prompts and toasts).</summary>
+    public bool NotificationsEnabled { get; set; } = true;
+    /// <summary>Do Not Disturb: suppress website notification pop-ups while still letting sites run.</summary>
+    public bool NotificationsDoNotDisturb { get; set; } = false;
+    /// <summary>Keep rotating backups of settings.json (settings.backup.json / settings.backup.prev.json) so corruption never wipes preferences.</summary>
+    public bool AutoBackupSettings { get; set; } = true;
+    public int ReaderFontSize { get; set; } = 19;
+    public string ReaderFontFamily { get; set; } = "Georgia, serif";
+    public string ReaderTheme { get; set; } = "Paper";
+    public int ReaderWidth { get; set; } = 680;
+    public bool FindMatchCase { get; set; }
+    public bool FindWholeWord { get; set; }
+    public bool FindHighlightAll { get; set; } = true;
+    /// <summary>Offer to restore non-private tabs from the local session snapshot after an unexpected shutdown.</summary>
+    public bool SessionCrashRestorePrompt { get; set; } = true;
+    public bool ToolbarMuteButton { get; set; } = true;
     public bool DarkenLightPagesAuto { get; set; } = false;
     public int AutoSuspendMinutes { get; set; } = 2;
     /// <summary>Background tabs idle this many minutes are fully unloaded to free RAM (0 = off).</summary>
@@ -447,13 +467,27 @@ public class BrowserSettings
     public string UpdateFeedUrl { get; set; } = "";
     public DateTime LastUpdateCheck { get; set; } = DateTime.MinValue;
     public List<HistoryEntry> History { get; set; } = new();
-    /// <summary>One exact HTTP(S) URL per line; future visits are excluded from history.</summary>
+    /// <summary>One HTTP(S) URL or domain (e.g. example.com, covers subdomains) per line; matching visits are excluded from history.</summary>
     public string HistoryExcludedUrls { get; set; } = "";
     /// <summary>Deleted on the history page: remembered so folder sync does not bring them back.</summary>
     public List<string> HistoryDeleted { get; set; } = new();
     public DateTime HistoryClearedAt { get; set; }
     public List<DownloadEntry> Downloads { get; set; } = new();
     public List<string> ClosedTabStack { get; set; } = new();
+    /// <summary>Titles parallel to ClosedTabStack for the Recently Closed panel.</summary>
+    public List<string> ClosedTabTitles { get; set; } = new();
+    /// <summary>Recently closed browser windows (up to 10) for cross-restart "Reopen closed window".</summary>
+    public List<ClosedWindowEntry> ClosedWindows { get; set; } = new();
+    /// <summary>Non-private tabs of extra windows at the last snapshot, for multi-window session restore.</summary>
+    public List<ClosedWindowEntry> SavedExtraWindows { get; set; } = new();
+    /// <summary>Folder-sync deletion tombstones (item key -> UTC ticks) so deletions do not resurrect from another PC.</summary>
+    public Dictionary<string, long> BookmarkTombstones { get; set; } = new();
+    public Dictionary<string, long> ReadingListTombstones { get; set; } = new();
+    public Dictionary<string, long> SessionTombstones { get; set; } = new();
+    /// <summary>Item keys seen at the end of the last folder sync, so local removals made from any UI path are detected as deletions.</summary>
+    public List<string> LastSyncBookmarkKeys { get; set; } = new();
+    public List<string> LastSyncReadingKeys { get; set; } = new();
+    public List<string> LastSyncSessionKeys { get; set; } = new();
 
     /// <summary>%LOCALAPPDATA%\Lemnis: the Default profile and the parent of named profiles (Users\Name), 0.14.59.
     /// The browser was called "Quiet Browser" before 0.14.120: its folder %LOCALAPPDATA%\QuietBrowser is moved here once.</summary>
@@ -615,15 +649,14 @@ public class BrowserSettings
                         s.LowRamMigrated = true;
                     }
                     if (s.Spaces.Count == 0) s.Spaces = SpaceInfo.Defaults();
-                    if (s.DefaultSearchTemplate.Contains("duckduckgo", StringComparison.OrdinalIgnoreCase))
-                        s.DefaultSearchTemplate = "https://www.ecosia.org/search?q={0}";
-                    if (s.CustomSearchUrl.Contains("duckduckgo", StringComparison.OrdinalIgnoreCase))
-                        s.CustomSearchUrl = "";
-                    if (s.DefaultHomeUrl.Contains("duckduckgo", StringComparison.OrdinalIgnoreCase))
-                        s.DefaultHomeUrl = "https://www.ecosia.org";
-                    foreach (var k in s.SiteShortcuts.Where(kv => kv.Value.Contains("duckduckgo", StringComparison.OrdinalIgnoreCase) || string.Equals(kv.Key, "ddg", StringComparison.OrdinalIgnoreCase)).Select(kv => kv.Key).ToList())
-                        s.SiteShortcuts.Remove(k);
-                    s.Pins.RemoveAll(p => p.Url.Contains("duckduckgo", StringComparison.OrdinalIgnoreCase));
+                    // Never rewrite the user's chosen search engine, home URL, shortcuts or pins: fresh installs already default to Ecosia.
+                    if (s.TrackingPreventionLevel is not ("Off" or "Basic" or "Balanced" or "Strict"))
+                        s.TrackingPreventionLevel = s.PreventCrossSiteTracking ? "Balanced" : "Off";
+                    else if (!s.PreventCrossSiteTracking && s.TrackingPreventionLevel == "Balanced")
+                        s.TrackingPreventionLevel = "Off";
+                    s.PreventCrossSiteTracking = s.TrackingPreventionLevel != "Off";
+                    if (string.IsNullOrWhiteSpace(s.HomePageUrl)) s.HomePageUrl = s.DefaultHomeUrl ?? "";
+                    s.DefaultHomeUrl = s.HomePageUrl;
                     // One-time visual migration for untouched v1 defaults so the Search-inspired theme applies
                     if (s.UiVersion < 2)
                     {
@@ -662,16 +695,41 @@ public class BrowserSettings
         }
         catch
         {
-            // fall through to defaults
+            // Primary settings.json unreadable/corrupt: recover the most recent automatic backup instead of wiping settings.
+            try
+            {
+                string bak = FilePath + ".backup.json";
+                if (File.Exists(bak))
+                {
+                    var s = JsonSerializer.Deserialize<BrowserSettings>(File.ReadAllText(bak));
+                    if (s != null && s.Spaces.Count > 0) return s;
+                }
+            }
+            catch { }
         }
         return new BrowserSettings { AggressiveSleepMigrated = true, LowRamMigrated = true };
     }
 
+    private static DateTime _lastBackupWrite = DateTime.MinValue;
+
     public void Save()
     {
         Directory.CreateDirectory(DataDir);
-        string tmp = FilePath + ".tmp";
-        File.WriteAllText(tmp, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
+        if (AutoBackupSettings && File.Exists(FilePath) && (DateTime.UtcNow - _lastBackupWrite).TotalSeconds >= 45)
+        {
+            try
+            {
+                string prev = FilePath + ".prev.json";
+                string bak = FilePath + ".backup.json";
+                if (File.Exists(bak)) File.Copy(bak, prev, true);
+                File.Copy(FilePath, bak, true);
+                _lastBackupWrite = DateTime.UtcNow;
+            }
+            catch { }
+        }
+        string json = JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true });
+        string tmp = FilePath + "." + Environment.ProcessId + ".tmp";
+        File.WriteAllText(tmp, json);
         File.Move(tmp, FilePath, true);
     }
 }
@@ -982,6 +1040,12 @@ public class SearchEngineEntry
     public string Name { get; set; } = "";
     public string Keyword { get; set; } = "";
     public string Url { get; set; } = "";
+}
+
+public class ClosedWindowEntry
+{
+    public List<string> Urls { get; set; } = new();
+    public DateTime ClosedAt { get; set; } = DateTime.Now;
 }
 
 public class BookmarkEntry

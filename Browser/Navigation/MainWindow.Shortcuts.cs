@@ -23,6 +23,7 @@ public partial class MainWindow
         ("s", "Toggle sidebar", "Ctrl+S"), ("d", "Pin / unpin tab", "Ctrl+D"), ("y", "History", "Ctrl+Y"),
         ("S+j", "Downloads", "Ctrl+Shift+J"), ("S+e", "Extensions", "Ctrl+Shift+E"), ("S+c", "Copy address", "Ctrl+Shift+C"),
         ("S+r", "Reading mode", "Ctrl+Shift+R"), ("S+h", "Hide element", "Ctrl+Shift+H"), ("S+l", "Ad blocker on / off", "Ctrl+Shift+L"),
+        ("S+m", "Command palette", "Ctrl+Shift+M"),
     };
 
     // Ctrl+Shift+letter combos the app already uses; a custom shortcut may not take them.

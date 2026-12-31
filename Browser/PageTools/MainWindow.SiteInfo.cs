@@ -99,11 +99,27 @@ public partial class MainWindow
         return sp;
     }
 
+    /// <summary>Hosts the user explicitly chose to proceed to despite a certificate error. In-memory only: cleared when Lemnis exits.</summary>
+    private static readonly HashSet<string> SessionCertBypassHosts = new(StringComparer.OrdinalIgnoreCase);
+
     private void WireSiteSecurity(BrowserTab tab, CoreWebView2 core)
     {
         core.ServerCertificateErrorDetected += (s, e) =>
         {
-            // WebView2's own error page stays (default action); we only remember it for the indicator.
+            try
+            {
+                string host = Uri.TryCreate(e.RequestUri, UriKind.Absolute, out var u) ? u.Host : "";
+                if (host.Length > 0 && SessionCertBypassHosts.Contains(host))
+                {
+                    e.Action = CoreWebView2ServerCertificateErrorAction.AlwaysAllow;
+                    tab.CertErrorHost = null;
+                    tab.CertErrorStatus = null;
+                    if (tab == _active) UpdateSiteInfoButton();
+                    return;
+                }
+            }
+            catch { }
+            // Otherwise WebView2's own error page stays (default action); we only remember it for the indicator.
             try
             {
                 if (Uri.TryCreate(e.RequestUri, UriKind.Absolute, out var u)) tab.CertErrorHost = u.Host;
@@ -181,6 +197,39 @@ public partial class MainWindow
             _ = FillCertificateAsync(uri, certText);
         }
 
+        if (sec == SiteSecurity.CertError || tab.CertErrorHost != null || SessionCertBypassHosts.Contains(uri.Host))
+        {
+            var certRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
+            if (!SessionCertBypassHosts.Contains(uri.Host))
+            {
+                var allowBtn = MakeDialogButton("Continue anyway (this session)");
+                allowBtn.ToolTip = "Bypass the certificate warning for " + uri.Host + " until Lemnis closes. Only do this on a site you trust (e.g. a local router or dev server).";
+                allowBtn.Click += (_, _) =>
+                {
+                    SessionCertBypassHosts.Add(uri.Host);
+                    win.Close();
+                    try { core.Reload(); } catch { }
+                    ShowToast("Certificate warning bypassed for " + uri.Host + " until Lemnis closes");
+                };
+                certRow.Children.Add(allowBtn);
+            }
+            if (SessionCertBypassHosts.Count > 0)
+            {
+                var resetBtn = MakeDialogButton("Reset session exceptions");
+                resetBtn.Margin = new Thickness(6, 0, 0, 0);
+                resetBtn.Click += async (_, _) =>
+                {
+                    SessionCertBypassHosts.Clear();
+                    try { await core.ClearServerCertificateErrorActionsAsync(); } catch { }
+                    win.Close();
+                    try { core.Reload(); } catch { }
+                    ShowToast("Session certificate exceptions cleared");
+                };
+                certRow.Children.Add(resetBtn);
+            }
+            root.Children.Add(certRow);
+        }
+
         // permissions for this origin
         if (uri.Scheme is "http" or "https")
         {
@@ -215,6 +264,28 @@ public partial class MainWindow
         PositionPopupUnder(win, _siteInfoButton?.IsVisible == true ? _siteInfoButton : null);
         win.Show();
         win.Activate();
+    }
+
+    private void AddSecuritySessionRows()
+    {
+        AddRow("Privacy", "cert", "Security", "\uEA18", "\uE72E",
+            "Session certificate exceptions", "Reset any 'continue anyway' choices made on certificate-error pages since Lemnis started (never saved to disk)",
+            MakeCertResetButton(), extraWords: "certificate ssl tls https bypass self signed reset exception security");
+    }
+
+    private Button MakeCertResetButton()
+    {
+        var b = MakeDialogButton("Clear");
+        b.Click += async (_, _) =>
+        {
+            SessionCertBypassHosts.Clear();
+            foreach (var w in AllWindows.ToList())
+                foreach (var t in w.AllTabsForEngine())
+                    if (t.View?.CoreWebView2 is { } c)
+                        try { await c.ClearServerCertificateErrorActionsAsync(); } catch { }
+            ShowToast("Session certificate exceptions cleared");
+        };
+        return b;
     }
 
     private static TextBlock SectionHeader(string text, Brush subtle) => new()

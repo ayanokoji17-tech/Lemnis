@@ -447,5 +447,6 @@ public partial class MainWindow
         if (_isolationActive != _settings.IsolateSpaceProfiles) profile += " (restart to apply)";
         ProfileModeText.Text = profile;
         HorizontalProfileModeText.Text = profile;
+        UpdateToolbarExtras();
     }
 }

@@ -76,9 +76,9 @@ public partial class MainWindow
         {
             if (_loadingUi) return;
             _settings.PreventCrossSiteTracking = PreventCrossSiteTrackingCheck.IsChecked == true;
-            _settings.AdsEnabled = _settings.PreventCrossSiteTracking;
-            ApplyAdFilterToAllTabs();
-            UpdateToolbarState();
+            _settings.TrackingPreventionLevel = _settings.PreventCrossSiteTracking ? "Balanced" : "Off";
+            ApplyTrackingPreventionToAllCores();
+            RefreshSettingsControlValues();
             QueueSave();
         };
 

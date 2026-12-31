@@ -66,6 +66,7 @@ public partial class MainWindow
                 _settings.HistoryDeleted.Clear();
                 _settings.HistoryClearedAt = DateTime.Now;   // stops folder sync bringing old entries back
                 _settings.ClosedTabStack.Clear();
+                _settings.ClosedTabTitles.Clear();
                 try { _ = core.Profile.ClearBrowsingDataAsync(CoreWebView2BrowsingDataKinds.BrowsingHistory); } catch { }
                 break;
             case "history.list": break;

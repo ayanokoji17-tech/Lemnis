@@ -24,6 +24,7 @@ public partial class MainWindow
 
     private void SaveNow()
     {
+        if (SuppressExitSaveOnce) return;   // restore-from-backup already wrote the restored settings.json
         if (!_isPrimaryOwner)
         {
             // Keep this window's current space pins synced back to settings even from extra windows

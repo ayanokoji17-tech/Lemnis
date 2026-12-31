@@ -152,7 +152,7 @@ public partial class MainWindow
     {
         _settings.AdsEnabled = SetupAdsCheck.IsChecked == true;
         ApplyAdFilterToAllTabs();
-        _settings.PreventCrossSiteTracking = _settings.AdsEnabled;
+        ApplyAdStylesToAllTabs();
         _settings.AutoFloatVideo = SetupAutoPipCheck.IsChecked == true;
         if (SetupSleepCheck.IsChecked == true && _settings.AutoSuspendMinutes <= 0)
             _settings.AutoSuspendMinutes = 2;
@@ -356,6 +356,7 @@ public partial class MainWindow
                 OpenSetupWizard(0);
                 return true;
             case "passwords":
+                CloseOverlays();
                 OpenSetupWizard(0, keeperOnly: true);
                 return true;
             case "history":
@@ -464,7 +465,8 @@ public partial class MainWindow
                 OpenClearDataDialog();
                 return true;
             default:
-                ShowToast("Commands: >settings >extensions >ext <link> >diag >css >pip >private >reader >dark >split >translate", null, "Undo", 8);
+                CloseOverlays();
+                OpenCommandPalette(cmd);
                 return true;
         }
     }

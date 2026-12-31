@@ -159,7 +159,7 @@ public partial class MainWindow
             "Default start / home URL", "Shown when a tab opens in Home mode",
             DefaultHomeUrlBox, extraWords: "startup home url");
         AddRow("General", "browser", "Your browser", "\uE774", "\uE737",
-            "New tab opens", "Choose between the custom start page or Home URL",
+            "New tab opens", "\"Home\" opens your Home URL in a tab; \"Zen bar\" and \"Dia bar\" open the built-in Lemnis search bar",
             NewTabModeCombo, extraWords: "new tab startup");
         if (importWrap != null)
         {
@@ -169,8 +169,8 @@ public partial class MainWindow
             ImportStatusText.Margin = new Thickness(0, 6, 0, 0);
             importBox.Children.Add(ImportStatusText);
             AddRow("General", "browser", "Your browser", "\uE774", "\uE896",
-                "Bring things over", "Bookmarks, history and Spaces from another browser",
-                importBox, more: "Import from Chrome, Edge, or an Arc export. Nothing leaves your PC.", wide: true, extraWords: "import chrome edge arc wizard");
+                "Bring bookmarks over", "Bookmarks from Chrome, Edge, or Arc (top links also become Pins). Passwords, history and Spaces are not imported",
+                importBox, more: "Import from Chrome, Edge, or an Arc export. Bookmarks only. Nothing leaves your PC.", wide: true, extraWords: "import chrome edge arc wizard bookmarks");
         }
         var aboutBtn = MakeDialogButton("Open");
         aboutBtn.Click += (_, _) => OpenAboutWindow();
@@ -190,7 +190,7 @@ public partial class MainWindow
 
         // 2. APPEARANCE
         AddRow("Appearance", "theme", "Light and dark", "\uE790", "\uE790",
-            "Theme preset", "Search Light, Search Dark, or a custom palette",
+            "Theme preset", "Search Light, Search Dark, Midnight, Daylight, Forest, Sunset, or Custom",
             ThemePresetCombo, extraWords: "appearance light dark theme");
         AddRow("Appearance", "window", "Window", "\uE737", "\uE771",
             "Tint window with active Space", "Applies the active Space colour to the window frame",
@@ -364,11 +364,11 @@ public partial class MainWindow
             "Folders", "Double-click an Infinite Folder to read it. Select one and press Open, Refresh or Remove",
             FoldersList, wide: true, extraWords: "folders pins infinite live feeds");
 
-        // 7. PASSWORDS (no built-in vault)
+        // 7. PASSWORDS (optional password-manager extension only; Lemnis never stores passwords)
         var keeperBtn = MakeDialogButton("Choose…");
         keeperBtn.Click += (_, _) => OpenSetupWizard(0, keeperOnly: true);
         AddRow("Passwords", "passwords", "Password manager", "\uE8D7", "\uE8D7",
-            "Password manager extension", "Lemnis does not store passwords. Choose the extension that saves and fills them",
+            "Password manager extension", "Pick an extension (Bitwarden, Proton Pass, 1Password) to save and fill passwords — Lemnis does not store them itself",
             keeperBtn, extraWords: "password manager bitwarden proton 1password extension logins");
         AddRow("Passwords", "forms", "Filling in forms", "\uE961", "\uE8AC",
             "Autofill form details", "Lets the web engine suggest details you typed before",
@@ -376,8 +376,8 @@ public partial class MainWindow
 
         // 8. PRIVACY
         AddRow("Privacy", "blocking", "Blocking", "\uEA18", "\uEA18",
-            "Block cross-site trackers & ads", "Blocks known ad/tracker domains and cross-site tracking",
-            PreventCrossSiteTrackingCheck, extraWords: "ads tracker privacy block");
+            "Prevent cross-site tracking", "Engine-level tracking protection. Ad blocking is separate (shield button or Ctrl+Shift+L)",
+            PreventCrossSiteTrackingCheck, extraWords: "tracker privacy tracking protection cross site");
         AddRow("Privacy", "clear", "Clear", "\uE74D", "\uE74D",
             "Clear browsing history", "Removes your local visit history",
             ClearHistoryBtn, extraWords: "clear history privacy");
@@ -416,10 +416,10 @@ public partial class MainWindow
             foreach (string line in historyExclusionsBox.Text.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None)
                          .Select(x => x.Trim()).Where(x => x.Length > 0))
             {
-                string? normalized = NormalizeHistoryUrl(line);
+                string? normalized = NormalizeHistoryRule(line);
                 if (normalized is null)
                 {
-                    ShowToast("History exclusions must be full http:// or https:// URLs.");
+                    ShowToast("Each line must be a full http:// or https:// URL, or a domain like example.com.");
                     return;
                 }
                 if (!urls.Contains(normalized, StringComparer.Ordinal)) urls.Add(normalized);
@@ -429,7 +429,7 @@ public partial class MainWindow
             QueueSave();
         };
         AddRow("History", "history", "History & downloads", "\uE81C", "\uE81C",
-            "URLs to exclude from history", "One exact HTTP(S) URL per line. New visits are excluded; fragments are ignored.",
+            "URLs or domains to exclude from history", "One HTTP(S) URL or domain (e.g. example.com, covers subdomains) per line. New visits are excluded; fragments are ignored.",
             historyExclusionsBox, wide: true, extraWords: "exclude private omit ignore urls websites history tracking");
         DownloadsList.MaxHeight = 120;
         AddRow("History", "history", "History & downloads", "\uE81C", "\uE896",

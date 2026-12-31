@@ -16,6 +16,47 @@ public partial class MainWindow
 
         switch (cmd)
         {
+            case "palette":
+            case "commands":
+            case "cmd":
+                OpenCommandPalette();
+                return true;
+            case "closed":
+            case "recentlyclosed":
+                CloseOverlays();
+                OpenRecentlyClosedPanel();
+                return true;
+            case "closedwindows":
+                CloseOverlays();
+                OpenClosedWindowsPanel();
+                return true;
+            case "dnd":
+            case "donotdisturb":
+                CloseOverlays();
+                ToggleDoNotDisturb();
+                return true;
+            case "notifications":
+                CloseOverlays();
+                OpenNotificationSettings();
+                return true;
+            case "mute":
+            case "unmute":
+                CloseOverlays();
+                ToggleMediaMute(_active);
+                return true;
+            case "backup":
+                CloseOverlays();
+                OpenBackupRestoreDialog();
+                return true;
+            case "restore":
+                CloseOverlays();
+                _ = RestoreFullBackupAsync();
+                return true;
+            case "rollback":
+            case "rollbackupdate":
+                CloseOverlays();
+                RollbackToPreviousBuild();
+                return true;
             case "exportbookmarks":
                 CloseOverlays();
                 ExportBookmarks();

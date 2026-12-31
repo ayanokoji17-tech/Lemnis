@@ -15,7 +15,27 @@ public partial class MainWindow
         {
             try
             {
-                // keep WebView2's default prompt; only decide whether the answer is remembered
+                if (e.PermissionKind == CoreWebView2PermissionKind.Notifications)
+                {
+                    var deferral = e.GetDeferral();
+                    try
+                    {
+                        string origin = e.Uri ?? "";
+                        string host = Uri.TryCreate(origin, UriKind.Absolute, out var u) ? u.Host : origin;
+                        bool allow = AskNotificationPermission(origin, host, tab.IsPrivate, out _);
+                        e.State = allow ? CoreWebView2PermissionState.Allow : CoreWebView2PermissionState.Deny;
+                        e.SavesInProfile = !tab.IsPrivate;
+                        e.Handled = true;
+                    }
+                    catch
+                    {
+                        try { e.State = CoreWebView2PermissionState.Deny; e.SavesInProfile = !tab.IsPrivate; } catch { }
+                    }
+                    finally { try { deferral.Complete(); } catch { } }
+                    return;
+                }
+
+                // keep WebView2's default prompt for other kinds; only decide whether the answer is remembered
                 e.SavesInProfile = !tab.IsPrivate;
             }
             catch

@@ -94,12 +94,43 @@ public partial class MainWindow
 
     private bool IsHistoryExcluded(string url)
     {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)
+            || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)) return false;
+        if (string.IsNullOrWhiteSpace(_settings.HistoryExcludedUrls)) return false;
         string? target = NormalizeHistoryUrl(url);
-        if (target is null || string.IsNullOrWhiteSpace(_settings.HistoryExcludedUrls)) return false;
-        return _settings.HistoryExcludedUrls
-            .Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries)
-            .Select(NormalizeHistoryUrl)
-            .Any(excluded => string.Equals(excluded, target, StringComparison.Ordinal));
+        string host = uri.Host.ToLowerInvariant();
+        foreach (string raw in _settings.HistoryExcludedUrls.Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            string line = raw.Trim();
+            if (line.Length == 0) continue;
+            if (line.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || line.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            {
+                string? ex = NormalizeHistoryUrl(line);
+                if (ex != null && string.Equals(ex, target, StringComparison.Ordinal)) return true;
+            }
+            else
+            {
+                string domain = line.Trim().TrimEnd('/').Split('/')[0];
+                if (domain.StartsWith("*.", StringComparison.Ordinal)) domain = domain.Substring(2);
+                domain = domain.TrimStart('.').ToLowerInvariant();
+                if (domain.Length > 0 && (host == domain || host.EndsWith("." + domain, StringComparison.Ordinal))) return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>Validates and canonicalises one exclusion line (full http(s) URL or domain). Null if invalid.</summary>
+    private static string? NormalizeHistoryRule(string? line)
+    {
+        line = line?.Trim() ?? "";
+        if (line.Length == 0) return null;
+        if (line.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || line.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            return NormalizeHistoryUrl(line);
+        string domain = line.TrimEnd('/').Split('/')[0];
+        if (domain.StartsWith("*.", StringComparison.Ordinal)) domain = domain.Substring(2);
+        domain = domain.TrimStart('.').ToLowerInvariant();
+        if (domain.Length == 0 || domain.Contains(' ') || (!domain.Contains('.') && domain != "localhost")) return null;
+        return domain;
     }
 
     private static string? NormalizeHistoryUrl(string? url)
@@ -110,21 +141,89 @@ public partial class MainWindow
         return new UriBuilder(uri) { Fragment = "" }.Uri.AbsoluteUri;
     }
 
-    public void PushClosedTabUrl(string? url)
+    public void PushClosedTabUrl(string? url, bool isPrivate = false, string? title = null)
     {
-        if (_active?.IsPrivate == true) return;
+        // Check the closed tab's own privacy flag, never the currently active tab (a private active tab must not eat normal closes).
+        if (isPrivate) return;
         if (string.IsNullOrWhiteSpace(url) || url.StartsWith("about:", StringComparison.OrdinalIgnoreCase)) return;
+        SyncClosedTabTitles();
         _settings.ClosedTabStack.Add(url);
-        if (_settings.ClosedTabStack.Count > 30)
+        _settings.ClosedTabTitles.Add(string.IsNullOrWhiteSpace(title) ? UrlUtil.HostOf(url) : title);
+        while (_settings.ClosedTabStack.Count > 30)
+        {
             _settings.ClosedTabStack.RemoveAt(0);
+            if (_settings.ClosedTabTitles.Count > 0) _settings.ClosedTabTitles.RemoveAt(0);
+        }
+    }
+
+    private void SyncClosedTabTitles()
+    {
+        while (_settings.ClosedTabTitles.Count < _settings.ClosedTabStack.Count)
+            _settings.ClosedTabTitles.Insert(0, "");
+        while (_settings.ClosedTabTitles.Count > _settings.ClosedTabStack.Count)
+            _settings.ClosedTabTitles.RemoveAt(0);
     }
 
     public async Task ReopenLastClosedTabAsync()
     {
         if (_settings.ClosedTabStack.Count == 0) return;
-        string url = _settings.ClosedTabStack[^1];
-        _settings.ClosedTabStack.RemoveAt(_settings.ClosedTabStack.Count - 1);
+        SyncClosedTabTitles();
+        int i = _settings.ClosedTabStack.Count - 1;
+        string url = _settings.ClosedTabStack[i];
+        _settings.ClosedTabStack.RemoveAt(i);
+        _settings.ClosedTabTitles.RemoveAt(i);
         await AddTabAsync(url);
+    }
+
+    private async Task ReopenClosedTabAtAsync(int index)
+    {
+        if (index < 0 || index >= _settings.ClosedTabStack.Count) return;
+        SyncClosedTabTitles();
+        string url = _settings.ClosedTabStack[index];
+        _settings.ClosedTabStack.RemoveAt(index);
+        _settings.ClosedTabTitles.RemoveAt(index);
+        QueueSave();
+        await AddTabAsync(url);
+    }
+
+    private void OpenRecentlyClosedPanel()
+    {
+        SyncClosedTabTitles();
+        ShowListPanel("Recently closed tabs", "Search closed tabs · Enter reopens (Ctrl+Enter in a new tab) · Ctrl+Delete forgets",
+            q => Enumerable.Range(0, _settings.ClosedTabStack.Count).Reverse()
+                .Select(i => (i, url: _settings.ClosedTabStack[i], title: _settings.ClosedTabTitles[i]))
+                .Where(x => q.Length == 0 || WordsMatch(q, x.title, x.url))
+                .Select(x => new PanelItem
+                {
+                    Title = string.IsNullOrWhiteSpace(x.title) ? x.url : x.title,
+                    Subtitle = x.url,
+                    Tag = x.i
+                }).ToList(),
+            (it, newTab) =>
+            {
+                if (it.Tag is not int idx) return;
+                if (idx < 0 || idx >= _settings.ClosedTabStack.Count) return;
+                string url = _settings.ClosedTabStack[idx];
+                if (newTab)
+                {
+                    _ = ReopenClosedTabAtAsync(idx);
+                }
+                else
+                {
+                    _settings.ClosedTabStack.RemoveAt(idx);
+                    _settings.ClosedTabTitles.RemoveAt(idx);
+                    QueueSave();
+                    OpenUrlFromPanel(url, false);
+                }
+            },
+            it =>
+            {
+                if (it.Tag is not int idx || idx < 0 || idx >= _settings.ClosedTabStack.Count) return;
+                SyncClosedTabTitles();
+                _settings.ClosedTabStack.RemoveAt(idx);
+                _settings.ClosedTabTitles.RemoveAt(idx);
+                QueueSave();
+            });
     }
 
     public async Task ExportPageMarkdownAsync()

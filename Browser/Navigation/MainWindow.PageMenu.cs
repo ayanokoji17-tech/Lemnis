@@ -83,7 +83,13 @@ public partial class MainWindow
         menu.Items.Add(Item("Bookmarks manager…", "", OpenBookmarkManager));
         menu.Items.Add(Item("Save session…", "", SaveSession));
         menu.Items.Add(Item("Sessions…", "", OpenSessionsPanel));
-        menu.Items.Add(Item("Save page as…", "", () => _ = SavePageAsAsync(), page));
+        menu.Items.Add(Item("Command palette…", "Ctrl+Shift+M", () => OpenCommandPalette()));
+        menu.Items.Add(Item("Recently closed tabs…", "", OpenRecentlyClosedPanel));
+        menu.Items.Add(Item("Reopen closed window", "", ReopenClosedWindow));
+        menu.Items.Add(Item("Closed windows list…", "", OpenClosedWindowsPanel));
+        menu.Items.Add(Item("Mute / unmute this tab", "", () => ToggleMediaMute(_active), page));
+        menu.Items.Add(Item(_settings.NotificationsDoNotDisturb ? "Turn off Do Not Disturb (notifications)" : "Do Not Disturb (pause notifications)", "", ToggleDoNotDisturb));
+        menu.Items.Add(Item("Full backup / restore…", "", OpenBackupRestoreDialog));
         menu.Items.Add(Item("Back/forward list…", "", () => _ = ShowHistoryListAsync(), page));
         menu.Items.Add(Item("Look up selected text…", "", () => _ = LookUpSelectionAsync(), page));
         menu.Items.Add(Item("Copied links…", "", OpenCopiedLinks));

@@ -33,9 +33,17 @@ public partial class MainWindow
 
     private void ApplyAdFilterToAllTabs()
     {
-        foreach (var sp in _spaces.ToList())
-            foreach (var tab in sp.Tabs.ToList())
+        foreach (var w in AllWindows.ToList())
+            foreach (var tab in w.AllTabsForEngine().ToList())
                 if (tab.View?.CoreWebView2 is { } core) EnsureAdFilter(core);
+    }
+
+    /// <summary>Re-applies ad-blocking cosmetic CSS to every tab in every window (current page view).</summary>
+    private void ApplyAdStylesToAllTabs()
+    {
+        foreach (var w in AllWindows.ToList())
+            foreach (var tab in w.AllTabsForEngine().ToList())
+                _ = ApplySiteStylesAsync(tab);
     }
 
     private bool BlockIfAd(CoreWebView2 core, string pageHost, CoreWebView2WebResourceRequestedEventArgs e)
@@ -201,20 +209,19 @@ public partial class MainWindow
         foreach (var pin in _pins)
             if (pin.LiveTab == tab || (host.Length > 0 && UrlUtil.HostOf(pin.Url) == host))
                 pin.Icon = icon;
-        if (tab == _mediaTab) UpdateMediaControllerUi();
+        if (tab.IsPlayingAudio || tab == _mediaTab) UpdateMediaControllerUi();
     }
 
     private void ToggleAds()
     {
         _settings.AdsEnabled = !_settings.AdsEnabled;
         ApplyAdFilterToAllTabs();
-        _settings.PreventCrossSiteTracking = _settings.AdsEnabled;
-        _loadingUi = true;
-        PreventCrossSiteTrackingCheck.IsChecked = _settings.AdsEnabled;
-        _loadingUi = false;
-        if (_active != null) _ = ApplySiteStylesAsync(_active);
+        // Ad blocking is independent of cross-site tracking prevention and of site-permission prompts.
+        ApplyAdStylesToAllTabs();
+        RefreshSettingsControlValues();
         UpdateToolbarState();
         QueueSave();
+        ShowToast(_settings.AdsEnabled ? "Ad blocking on" : "Ad blocking off");
     }
 
     private void TogglePauseSite()
@@ -254,7 +261,7 @@ public partial class MainWindow
     {
         var core = _active?.View.CoreWebView2;
         if (core is null) return;
-        try { await core.ExecuteScriptAsync(ReaderScript); } catch { }
+        try { await core.ExecuteScriptAsync(BuildReaderScript()); } catch { }
     }
 
     private async Task StartPickerAsync()

@@ -81,5 +81,13 @@ public partial class MainWindow
         AddErrorPageSettingsRows();
         AddAdditionalFeatureSettingsRows();
         AddWindowsHelloSettingsRows();
+        AddTrackingAndTabPreviewRows();
+        AddNotificationSettingsRows();
+        AddReaderAndFindSettingsRows();
+        AddBackupSettingsRows();
+        AddSessionGuardSettingsRows();
+        AddSecuritySessionRows();
+        AddTabPreviewSettingsRows();
+        AddToolbarExtrasSettingsRows();
     }
 }

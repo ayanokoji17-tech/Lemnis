@@ -112,7 +112,6 @@ public partial class MainWindow
         if (_settings.Downloads.Count > 100)
             _settings.Downloads.RemoveRange(0, _settings.Downloads.Count - 100);
         _liveDownloads[entry] = op;
-        StartIslandDownloadWatch();   // MainWindow.Island.cs: progress in the notch
 
         DateTime lastUi = DateTime.MinValue;
         op.BytesReceivedChanged += (_, _) =>
@@ -135,8 +134,6 @@ public partial class MainWindow
                         entry.FileName = Path.GetFileName(op.ResultFilePath);
                         entry.ReceivedBytes = op.BytesReceived;
                         _liveDownloads.Remove(entry);
-                        _dlLastDone = entry;
-                        _dlDoneUntil = DateTime.UtcNow.AddSeconds(10);
                         ShowToast($"Downloaded {entry.FileName}", () => OpenDownloadedFile(entry), "Open", seconds: 6);
                         _ = ScanDownloadAsync(entry);   // MainWindow.DownloadScan.cs
                         break;
@@ -150,8 +147,6 @@ public partial class MainWindow
                         if (entry.Status != "Paused") entry.Status = "Downloading";
                         break;
                 }
-                RefreshIsland();
-                if (_liveDownloads.Count > 0 || DateTime.UtcNow < _dlDoneUntil) StartIslandDownloadWatch();
                 try { RefreshHistoryAndDownloadsUi(); } catch { }
                 _refreshDownloadsWindow?.Invoke();
                 QueueSave();

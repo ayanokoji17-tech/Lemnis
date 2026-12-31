@@ -39,6 +39,7 @@ public partial class MainWindow
         {
             if (_loadingUi) return;
             _settings.DefaultHomeUrl = DefaultHomeUrlBox.Text.Trim();
+            _settings.HomePageUrl = _settings.DefaultHomeUrl;
             QueueSave();
         };
 
@@ -50,7 +51,9 @@ public partial class MainWindow
                 "UiVersion", "SetupCompleted", "PasswordManagerChosen", "PendingPasswordManagerId",
                 "AggressiveSleepMigrated", "LowRamMigrated", "BakedUBlockRemoved",
                 "LastExtensionUpdateCheck", "LastUpdateCheck", "HistoryClearedAt",
-                "History", "HistoryDeleted", "Downloads", "ClosedTabStack",
+                "History", "HistoryDeleted", "HistoryExcludedUrls", "Downloads", "ClosedTabStack", "ClosedTabTitles",
+                "ClosedWindows", "SavedExtraWindows", "BookmarkTombstones", "ReadingListTombstones", "SessionTombstones",
+                "LastSyncBookmarkKeys", "LastSyncReadingKeys", "LastSyncSessionKeys",
                 "PinFolders", "PageZoomByHost", "CustomCssByHost", "TranslateLangByHost",
                 "SiteShortcuts", "SearchEngines", "SiteRules", "ArchivedTabs", "LockPinHash",
                 "Notes", "CardName", "CardNumber", "CardSince", "CardNameAsked",

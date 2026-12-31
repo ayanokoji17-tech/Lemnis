@@ -20,14 +20,14 @@ public partial class MainWindow
     {
         var space = _spaces.FirstOrDefault(s => s.Name == spaceName) ?? _current ?? _spaces[0];
         bool blank = string.IsNullOrWhiteSpace(url);
-        string target = blank ? "" : url!;
+        string target = blank ? (!isPrivate && UseHomeForNewTabs ? HomeTargetUrl : "") : url!;
         var tab = new BrowserTab(target, space.Name, isPrivate);
         space.Tabs.Add(tab);
 
         if (activate && space == _current)
         {
             await ActivateTabAsync(tab);
-            if (blank && _ready) ShowStartPage();
+            if (blank && string.IsNullOrEmpty(target) && _ready) ShowStartPage();
         }
 
         QueueSave();
@@ -38,6 +38,11 @@ public partial class MainWindow
     {
         if (_pageFullscreen && tab != _active) SetPageFullscreen(false);
         var previous = _active;
+        if (previous != null && previous != tab)
+        {
+            await CaptureTabThumbnailSafeAsync(previous, 90);
+            if (!ReferenceEquals(_active, previous)) return;   // another switch already took over during capture
+        }
         foreach (var sp in _spaces)
         {
             foreach (var t in sp.Tabs)
@@ -68,7 +73,7 @@ public partial class MainWindow
         _active = tab;
         MarkSplitTab();   // tab bar: the split mark follows the active tab (MainWindow.Split.cs)
         if (tab.GroupHidden) SetGroupCollapsed(tab, false);   // never hide the tab you are looking at
-        UpdateMediaControllerUi();   // the media card is only for tabs you are NOT looking at
+        UpdateMediaControllerUi();   // Keep the sidebar media cards in sync with the active tab
         bool inCurrentSpace = _current != null && _current.Tabs.Contains(tab);
         if (_current != null && inCurrentSpace)
             _current.ActiveIndex = Math.Max(0, _current.Tabs.IndexOf(tab));
@@ -84,10 +89,17 @@ public partial class MainWindow
         tab.View.Visibility = Visibility.Visible;
         tab.InactiveSince = null;
 
-        // the start page belongs to blank tabs only
+        // the start page belongs to blank tabs only; "Home" mode gives a blank non-private tab its Home URL
         if (_ready)
         {
-            if (string.IsNullOrEmpty(tab.Url)) ShowStartPage(); else CloseOverlays();
+            if (string.IsNullOrEmpty(tab.Url) && !tab.IsPrivate && UseHomeForNewTabs)
+            {
+                tab.Url = HomeTargetUrl;
+                try { tab.View.CoreWebView2?.Navigate(HomeTargetUrl); } catch { }
+                CloseOverlays();
+            }
+            else if (string.IsNullOrEmpty(tab.Url)) ShowStartPage();
+            else CloseOverlays();
         }
 
         SetAddressText(tab.Url);
@@ -227,6 +239,7 @@ public partial class MainWindow
         WireCrashRecovery(tab, core);   // MainWindow.Crash.cs
         WireSiteSecurity(tab, core);    // MainWindow.SiteInfo.cs
         WirePermissions(tab, core);     // MainWindow.Permissions.cs
+        WireNotificationEvents(tab, core); // MainWindow.Notifications.cs
         WireSpeed(core);                // MainWindow.Speed.cs
         WireLinkMenu(tab, core);        // MainWindow.LinkMenu.cs
         WireTextLinkMenu(core);         // MainWindow.TextLink.cs
@@ -279,7 +292,7 @@ public partial class MainWindow
         {
             tab.Title = string.IsNullOrWhiteSpace(core.DocumentTitle) ? core.Source : core.DocumentTitle;
             if (tab == _active) TitleText.Text = tab.Title;
-            if (tab == _mediaTab) UpdateMediaControllerUi();
+            if (tab.IsPlayingAudio || tab == _mediaTab) UpdateMediaControllerUi();
             UpdatePinUnreadCount(tab);
             QueueSave();
         };
@@ -293,7 +306,7 @@ public partial class MainWindow
                 UpdateNavButtons();
                 MaybeOfferStoreInstall(tab);   // the Web Store is a single-page app: no NavigationCompleted between extension pages
             }
-            if (tab == _mediaTab) UpdateMediaControllerUi();
+            if (tab.IsPlayingAudio || tab == _mediaTab) UpdateMediaControllerUi();
             QueueSave();
         };
         core.NavigationCompleted += async (s, e) =>
@@ -307,6 +320,7 @@ public partial class MainWindow
             }
             try { await OnNavigationCompletedAsync(tab); } catch { }
             if (tab.Volume < 0.999) _ = ApplyTabVolumeAsync(tab);   // MainWindow.TabVolume.cs
+            CaptureTabThumbnailOnNav(tab);   // MainWindow.TabPreviews.cs
             if (tab == _active) MaybeOfferStoreInstall(tab);
             if (tab == _vizTab) _ = RunVizScriptAsync(tab, MediaVizScript);   // new document: the visualizer script has to be started again
         };
@@ -338,7 +352,7 @@ public partial class MainWindow
         core.IsMutedChanged += (s, e) =>
         {
             tab.IsMuted = core.IsMuted;
-            if (tab == _mediaTab) UpdateMediaControllerUi();
+            if (tab.IsPlayingAudio || tab == _mediaTab) UpdateMediaControllerUi();
         };
         core.FaviconChanged += async (s, e) =>
         {
@@ -406,7 +420,7 @@ public partial class MainWindow
         var space = _spaces.FirstOrDefault(s => s.Tabs.Contains(tab));
         if (space is null) return;
 
-        PushClosedTabUrl(tab.Url);
+        PushClosedTabUrl(tab.Url, tab.IsPrivate, tab.Title);
 
         int idx = space.Tabs.IndexOf(tab);
         bool wasActive = tab == _active;

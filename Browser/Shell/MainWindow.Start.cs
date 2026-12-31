@@ -9,17 +9,31 @@ public partial class MainWindow
     private static bool IsStartPageUrl(string? url)
     {
         if (string.IsNullOrWhiteSpace(url)) return true;
-        if (url.StartsWith("about:blank", StringComparison.OrdinalIgnoreCase)) return true;
-        if (Uri.TryCreate(url, UriKind.Absolute, out var u)
-            && u.Host.EndsWith("ecosia.org", StringComparison.OrdinalIgnoreCase)
-            && (u.AbsolutePath.Length == 0 || u.AbsolutePath == "/")
-            && string.IsNullOrEmpty(u.Query))
-            return true;
-        return false;
+        return url.StartsWith("about:blank", StringComparison.OrdinalIgnoreCase);
     }
+
+    /// <summary>The address used for "Home" mode and the Home button; HomePageUrl and DefaultHomeUrl are kept in sync.</summary>
+    private string HomeTargetUrl =>
+        !string.IsNullOrWhiteSpace(_settings.HomePageUrl) ? _settings.HomePageUrl.Trim()
+        : (_settings.DefaultHomeUrl ?? "").Trim();
+
+    private bool UseHomeForNewTabs =>
+        string.Equals(_settings.NewTabMode, "Home", StringComparison.OrdinalIgnoreCase) && HomeTargetUrl.Length > 0;
 
     private void ShowStartPage()
     {
+        // "Home" mode opens the Home URL in blank non-private tabs; "Zen bar" and "Dia bar" use the overlay start bar.
+        if (UseHomeForNewTabs && _active is not { IsPrivate: true })
+        {
+            if (_active != null && string.IsNullOrEmpty(_active.Url))
+            {
+                _active.Url = HomeTargetUrl;
+                try { _active.View.CoreWebView2?.Navigate(HomeTargetUrl); } catch { }
+            }
+            if (_ready) CloseOverlays();
+            return;
+        }
+
         if (string.Equals(_settings.NewTabMode, "Zen bar", StringComparison.OrdinalIgnoreCase))
         {
             ZenBox.Text = "";

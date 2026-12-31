@@ -319,6 +319,8 @@ public partial class MainWindow
             if (!_secondary && _settings.SetupCompleted && !_setupKeeperOnly) PromptForNameIfNeeded();
             DrainExternalUrls();
             WireBackButtonMenu();   // MainWindow.PageTools.cs
+            InitToolbarExtras();    // MainWindow.ToolbarExtras.cs (toolbar mute toggle, etc.)
+            InitSessionGuardStartup(); // MainWindow.SessionGuard.cs (snapshot timer + crash-restore offer)
             if (!_secondary && _settings.SetupCompleted && !_setupKeeperOnly && _pendingExternal.Count == 0) OfferDefaultBrowserOnce();
 
             // Defer non-critical startup chores so the window and first tab appear immediately

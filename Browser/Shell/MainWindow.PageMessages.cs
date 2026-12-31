@@ -37,6 +37,16 @@ public partial class MainWindow
             }
             switch (type)
             {
+                case "readerPrefs":
+                    if (root.TryGetProperty("fontSize", out var rfs) && rfs.ValueKind == JsonValueKind.Number) _settings.ReaderFontSize = Math.Clamp(rfs.GetInt32(), 13, 34);
+                    string rff = Prop(root, "fontFamily");
+                    if (rff.Length > 0 && rff.Length < 80) _settings.ReaderFontFamily = rff;
+                    string rth = Prop(root, "theme");
+                    if (rth is "Paper" or "White" or "Sepia" or "Dark") _settings.ReaderTheme = rth;
+                    if (root.TryGetProperty("width", out var rw) && rw.ValueKind == JsonValueKind.Number) _settings.ReaderWidth = Math.Clamp(rw.GetInt32(), 480, 1100);
+                    QueueSave();
+                    RefreshSettingsControlValues();
+                    break;
                 case "hide":
                     AddHiddenSelector(UrlUtil.HostOf(tab.Url), Prop(root, "selector"));
                     break;

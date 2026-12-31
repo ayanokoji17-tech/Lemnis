@@ -116,6 +116,8 @@ public partial class MainWindow : Window
         StateChanged += OnStateChanged;
         WireDisplayRecovery();
         WireSuggestions();
+        WireTabHoverPreviews();   // MainWindow.TabPreviews.cs (hover card + middle-click close on tab lists)
+        WireWindowSessionCapture(); // MainWindow.SessionGuard.cs (closed windows, session snapshots, clean-exit marker)
     }
 
     private void OnWindowRemoved()

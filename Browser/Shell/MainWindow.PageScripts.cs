@@ -75,7 +75,7 @@ public partial class MainWindow
     if (e.code === 'BracketLeft') k = '['; else if (e.code === 'BracketRight') k = ']';
     var __qbk = (e.shiftKey ? 'S+' : '') + k;
     var ok = e.shiftKey
-      ? (k === 'a' || k === 'd' || k === 'r' || k === 't' || k === 's' || k === 'p' || k === 'n' || k === 'h' || k === 'e' || k === 'c' || k === '[' || k === ']' || k === 'b' || k === 'o' || k === 'j' || k === 'k' || k === 'u' || k === 'x' || (k === 'y' && !anyField) || (k === 'v' && !anyField))
+      ? (k === 'a' || k === 'd' || k === 'r' || k === 't' || k === 's' || k === 'p' || k === 'n' || k === 'h' || k === 'e' || k === 'c' || k === '[' || k === ']' || k === 'b' || k === 'o' || k === 'j' || k === 'k' || k === 'u' || k === 'x' || k === 'l' || k === 'm' || (k === 'y' && !anyField) || (k === 'v' && !anyField))
       : (k === ',' || k === '=' || k === '+' || k === '-' || k === '0' || k === 'f' || (k === 'k' && !richField) || (k === 'y' && !anyField) || (k === 'u' && !richField) || (k.length === 1 && 'ltwsdrhn123456789'.indexOf(k) >= 0));
     if (!ok && window.__qbKeys && window.__qbKeys[__qbk] === true) ok = true;   // custom shortcut (MainWindow.Shortcuts.cs)
     if (!ok) return;
@@ -167,43 +167,129 @@ public partial class MainWindow
 })();
 """;
 
-    private const string ReaderScript = """
+    private const string ReaderScriptTemplate = """
 (function () {
+  var CFG = __READER_CFG__;
   var id = 'qb-reader';
   var ex = document.getElementById(id);
-  if (ex) { ex.remove(); return 'off'; }
+  if (ex) {
+    if (window.__qbReaderKey) document.removeEventListener('keydown', window.__qbReaderKey, true);
+    ex.remove();
+    document.documentElement.style.overflow = '';
+    return 'off';
+  }
+  var themes = {
+    Paper: { bg: '#faf7f0', fg: '#1b1b1b', bar: '#f1ece1', border: '#ddd5c5' },
+    White: { bg: '#ffffff', fg: '#1a1a1a', bar: '#f4f4f5', border: '#e2e2e5' },
+    Sepia: { bg: '#f4ecd8', fg: '#3b2f20', bar: '#eadfc6', border: '#d6c8a8' },
+    Dark:  { bg: '#16181d', fg: '#e4e6eb', bar: '#22252d', border: '#343844' }
+  };
   var src = document.querySelector('article') || document.querySelector('main') || document.body;
   var o = document.createElement('div');
   o.id = id;
-  o.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483647;background:#faf7f0;color:#1b1b1b;overflow:auto;';
+  var bar = document.createElement('div');
+  bar.style.cssText = 'position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 18px;font:13px system-ui,sans-serif;box-shadow:0 1px 0 rgba(0,0,0,0.08);';
   var w = document.createElement('div');
-  w.style.cssText = 'max-width:680px;margin:0 auto;padding:56px 28px;font:19px/1.72 Georgia,serif;';
   var h = document.createElement('h1');
   h.textContent = document.title;
-  h.style.cssText = 'font-size:34px;line-height:1.15;margin:0 0 28px;font-weight:normal;';
+  h.style.cssText = 'font-size:1.8em;line-height:1.15;margin:0 0 24px;font-weight:bold;';
   w.appendChild(h);
   var parts = src.querySelectorAll('p,h2,h3,h4,li,blockquote,pre,img');
+  var count = 0;
   parts.forEach(function (n) {
+    if (count > 1500 || n.closest('#qb-reader')) return;
     var tag = n.tagName.toLowerCase();
     if (tag === 'img') {
+      if (!n.src || n.width < 80) return;
       var i = document.createElement('img');
       i.src = n.src;
+      i.alt = n.alt || '';
       i.style.cssText = 'max-width:100%;height:auto;display:block;margin:20px 0;border-radius:8px;';
       w.appendChild(i);
+      count++;
       return;
     }
     var t = (n.textContent || '').trim();
     if (t.length < 2) return;
     var c = document.createElement(tag === 'li' ? 'p' : tag);
     c.textContent = t;
-    c.style.margin = '0 0 18px';
+    c.style.margin = '0 0 1em';
     w.appendChild(c);
+    count++;
   });
+  function save() {
+    try { chrome.webview.postMessage({ type: 'readerPrefs', fontSize: CFG.fontSize, fontFamily: CFG.fontFamily, theme: CFG.theme, width: CFG.width }); } catch (e) {}
+  }
+  function apply() {
+    var th = themes[CFG.theme] || themes.Paper;
+    o.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483647;background:' + th.bg + ';color:' + th.fg + ';overflow:auto;';
+    bar.style.background = th.bar;
+    bar.style.color = th.fg;
+    bar.style.borderBottom = '1px solid ' + th.border;
+    w.style.cssText = 'max-width:' + CFG.width + 'px;margin:0 auto;padding:36px 28px 80px;font-size:' + CFG.fontSize + 'px;line-height:1.75;font-family:' + CFG.fontFamily + ';';
+    Array.from(w.querySelectorAll('h2,h3,h4,blockquote,pre')).forEach(function (el) { el.style.color = th.fg; });
+    sizeLbl.textContent = CFG.fontSize + 'px';
+    themeSel.value = CFG.theme;
+    widthSel.value = String(CFG.width);
+    famSel.value = CFG.fontFamily;
+  }
+  function btn(label, tip, fn) {
+    var b = document.createElement('button');
+    b.textContent = label; b.title = tip;
+    b.style.cssText = 'padding:4px 10px;border-radius:6px;border:1px solid rgba(128,128,128,0.35);background:transparent;color:inherit;cursor:pointer;font:13px system-ui,sans-serif;';
+    b.addEventListener('click', fn);
+    return b;
+  }
+  function sel(items, tip, cur, fn) {
+    var s = document.createElement('select');
+    s.title = tip;
+    s.style.cssText = 'padding:4px 6px;border-radius:6px;border:1px solid rgba(128,128,128,0.35);font:13px system-ui,sans-serif;';
+    items.forEach(function (it) { var op = document.createElement('option'); op.value = it[0]; op.textContent = it[1]; s.appendChild(op); });
+    s.value = cur;
+    s.addEventListener('change', function () { fn(s.value); apply(); save(); });
+    return s;
+  }
+  var sizeLbl = document.createElement('span');
+  sizeLbl.style.minWidth = '36px';
+  sizeLbl.style.textAlign = 'center';
+  bar.appendChild(btn('A−', 'Smaller text', function () { CFG.fontSize = Math.max(13, CFG.fontSize - 1); apply(); save(); }));
+  bar.appendChild(sizeLbl);
+  bar.appendChild(btn('A+', 'Larger text', function () { CFG.fontSize = Math.min(34, CFG.fontSize + 1); apply(); save(); }));
+  var famSel = sel([['Georgia, serif', 'Serif (Georgia)'], ['system-ui, sans-serif', 'Sans-serif'], ['"Palatino Linotype", Palatino, serif', 'Palatino'], ['Consolas, monospace', 'Monospace']], 'Font family', CFG.fontFamily, function (v) { CFG.fontFamily = v; });
+  bar.appendChild(famSel);
+  var themeSel = sel([['Paper', 'Paper'], ['White', 'White'], ['Sepia', 'Sepia'], ['Dark', 'Dark']], 'Theme', CFG.theme, function (v) { CFG.theme = v; });
+  bar.appendChild(themeSel);
+  var widthSel = sel([['560', 'Narrow column'], ['680', 'Medium column'], ['820', 'Wide column'], ['1000', 'Extra wide']], 'Column width', String(CFG.width), function (v) { CFG.width = parseInt(v, 10) || 680; });
+  bar.appendChild(widthSel);
+  var closeB = btn('Close (Esc)', 'Exit reading mode', function () { window.__qbCloseReader && window.__qbCloseReader(); });
+  closeB.style.marginLeft = 'auto';
+  bar.appendChild(closeB);
+  o.appendChild(bar);
   o.appendChild(w);
+  window.__qbCloseReader = function () {
+    if (window.__qbReaderKey) document.removeEventListener('keydown', window.__qbReaderKey, true);
+    o.remove();
+    document.documentElement.style.overflow = '';
+  };
+  window.__qbReaderKey = function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); window.__qbCloseReader(); }
+  };
+  document.addEventListener('keydown', window.__qbReaderKey, true);
   document.body.appendChild(o);
+  document.documentElement.style.overflow = 'hidden';
+  apply();
   return 'on';
 })();
 """;
+
+    private string BuildReaderScript() =>
+        ReaderScriptTemplate.Replace("__READER_CFG__", JsonSerializer.Serialize(new
+        {
+            fontSize = Math.Clamp(_settings.ReaderFontSize, 13, 34),
+            fontFamily = string.IsNullOrWhiteSpace(_settings.ReaderFontFamily) ? "Georgia, serif" : _settings.ReaderFontFamily,
+            theme = _settings.ReaderTheme is "Paper" or "White" or "Sepia" or "Dark" ? _settings.ReaderTheme : "Paper",
+            width = Math.Clamp(_settings.ReaderWidth, 480, 1100),
+        }));
 
     private const string PickerScript = """
 (function () {

@@ -233,6 +233,9 @@ public partial class MainWindow
             case "S+l":
                 if (!duplicate) ToggleAds();
                 return true;
+            case "S+m":
+                if (!duplicate) OpenCommandPalette();
+                return true;
             case "S+d":
                 if (!duplicate) ToggleDarkSite();
                 return true;
@@ -452,6 +455,7 @@ public partial class MainWindow
             Key.O => "o",
             Key.J => "j",
             Key.V => "v",
+            Key.M => "m",
             Key.U => "u",
             Key.X => "x",
             Key.D1 or Key.NumPad1 => "1",
@@ -470,7 +474,7 @@ public partial class MainWindow
         };
         if (name is null && shift && k >= Key.A && k <= Key.Z) name = ((char)('a' + (k - Key.A))).ToString();   // custom Ctrl+Shift+letter
         if (name is null) return;
-        if (shift && !IsCustomCombo("S+" + name) && name is not ("i" or "a" or "d" or "r" or "t" or "s" or "p" or "n" or "h" or "e" or "c" or "[" or "]" or "b" or "o" or "j" or "k" or "y" or "v" or "u" or "x" or "f")) return;
+        if (shift && !IsCustomCombo("S+" + name) && name is not ("i" or "a" or "d" or "r" or "t" or "s" or "p" or "n" or "h" or "e" or "c" or "[" or "]" or "b" or "o" or "j" or "k" or "y" or "v" or "u" or "x" or "f" or "l" or "m")) return;
         if (!shift && name is "b" or "o" or "j" or "v" or "x" or "i") return;   // plain Ctrl+B/O/J/V/U/X stay with the page
         if (!shift && name is "c" or "[" or "]") return; // plain Ctrl+C stays "copy"
         if (!shift && name == "z" && Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase) return;

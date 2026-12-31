@@ -5,9 +5,9 @@ using System.Windows.Input;
 namespace Lemnis;
 
 // Homepage + Home button (0.14.85, queue 5 item 60).
-// Settings > General > "Homepage" (address, empty = the Lemnis start page) and "Show Home button" (default off).
-// The Home button sits right after Reload in the top bar; Alt+Home and >home do the same. New tabs, new windows and
-// startup are NOT changed: they keep opening the start page (user preference), the homepage is only where Home goes.
+// Settings > General > "Homepage" / "Default start / home URL" (kept in sync) and "Show Home button".
+// The Home button sits right after Reload in the top bar; Alt+Home and >home do the same. New tabs also open this
+// address when "New tab opens" is set to "Home" (the default); choose "Zen bar" or "Dia bar" for the built-in start bar.
 public partial class MainWindow
 {
     private Button? _homeButton;
@@ -15,7 +15,7 @@ public partial class MainWindow
     private void GoHome()
     {
         CloseOverlays();
-        string text = (_settings.HomePageUrl ?? "").Trim();
+        string text = HomeTargetUrl;
         if (text.Length == 0) { ShowStartPage(); return; }
         _ = NavigateActiveAsync(text);
     }
@@ -38,13 +38,19 @@ public partial class MainWindow
             host.Children.Insert(at >= 0 ? at + 1 : host.Children.Count, _homeButton);
         }
         _homeButton.Visibility = Visibility.Visible;
+        UpdateToolbarExtras();
     }
 
     private void AddHomeSettingsRows()
     {
         AddRow("General", "home", "Home", "\uE80F", "\uE80F",
-            "Homepage", "Address that the Home button, Alt+Home and >home open. Empty = the Lemnis start page. New tabs still open the start page",
-            SettingText(() => _settings.HomePageUrl, v => _settings.HomePageUrl = v, 300),
+            "Homepage", "Address opened by the Home button, Alt+Home, >home, and new tabs in \"Home\" mode. Same address as Default start / home URL",
+            SettingText(() => _settings.HomePageUrl, v =>
+            {
+                _settings.HomePageUrl = v;
+                _settings.DefaultHomeUrl = v;
+                if (DefaultHomeUrlBox.Text != v) DefaultHomeUrlBox.Text = v;
+            }, 300),
             extraWords: "homepage home page start address url");
         AddRow("General", "home", "Home", "\uE80F", "\uE80F",
             "Show Home button", "Adds a Home button next to Reload",

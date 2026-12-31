@@ -73,7 +73,7 @@ public partial class MainWindow
         caret.Click += (_, _) => ToggleCaretBrowsing();
         var contrast = new MenuItem { Header = _settings.HighContrastPages ? "High contrast pages: turn off" : "High contrast pages: turn on" };
         contrast.Click += (_, _) => ToggleHighContrast();
-        var reopenWin = new MenuItem { Header = "Reopen closed window", IsEnabled = _closedWindows.Count > 0 };
+        var reopenWin = new MenuItem { Header = "Reopen closed window", IsEnabled = _settings.ClosedWindows.Count > 0 };
         reopenWin.Click += (_, _) => ReopenClosedWindow();
         more.Items.Add(reopenWin);
         more.Items.Add(caret);
