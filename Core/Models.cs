@@ -57,8 +57,11 @@ public static class UrlUtil
 
         if (text.StartsWith("lemnis://history", StringComparison.OrdinalIgnoreCase)) return "lemnis://history/";
 
+        if (Path.IsPathFullyQualified(text) && File.Exists(text))
+            return new Uri(Path.GetFullPath(text)).AbsoluteUri;
+
         if (Uri.TryCreate(text, UriKind.Absolute, out var abs) &&
-            (abs.Scheme == Uri.UriSchemeHttp || abs.Scheme == Uri.UriSchemeHttps))
+            (abs.Scheme == Uri.UriSchemeHttp || abs.Scheme == Uri.UriSchemeHttps || abs.Scheme == Uri.UriSchemeFile))
             return abs.AbsoluteUri;
 
         bool isLocal = text.StartsWith("localhost", StringComparison.OrdinalIgnoreCase)
